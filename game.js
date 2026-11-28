@@ -12,17 +12,17 @@ const keys={left:false,right:false};
 let layout={base:[],sun:[],moon:[],hazards:[]};
 function makeLevel(n){
  const tier=rankOf(n),difficulty=(n%20)/19,base=[{x:0,y:478,w:900,h:42,both:true},{x:770,y:395,w:130,h:18,both:true}],sun=[],moon=[],hazards=[];
- const count=6+tier+Math.floor(difficulty*3),step= Math.max(73,Math.min(105,112-tier*6-difficulty*8));
+ const milestoneMove=(n+1)%5===0;const count=6+tier+Math.floor(difficulty*3),step= Math.max(73,Math.min(105,112-tier*6-difficulty*8));
  let previousY=405;
  for(let i=0;i<count;i++){
   const x=105+i*step, y=Math.max(175,Math.min(420,previousY+((i*17+n*7)%3-1)*(24+tier*5)));
   previousY=y;
   const width=Math.max(48,92-tier*8-Math.floor(difficulty*8));
-  const p={x,y,w:width,h:15,kind:(tier>=2&&i%4===2)?'fragile':(tier>=3&&i%5===3?'moving':'normal'),phase:(i*1.7+n)%6,originX:x,range:tier>=3?18+tier*5:0};
+  const p={x,y,w:width,h:15,kind:(milestoneMove&&i%3===1)?'moving':((tier>=2&&i%4===2)?'fragile':(tier>=3&&i%5===3?'moving':'normal')),phase:(i*1.7+n)%6,originX:x,range:(milestoneMove||tier>=3)?22+tier*7:0};
   (i%2===0?sun:moon).push(p);
  }
  if(tier>=1){sun.push({x:Math.max(180,360-(n%5)*12),y:285-(n%3)*12,w:70,h:14,kind:'normal'});moon.push({x:480+(n%4)*10,y:315-(n%4)*10,w:70,h:14,kind:'normal'});}
- if(tier>=2){for(let i=0;i<2+tier;i++)hazards.push({x:235+i*145,y:455-(i%2)*40,r:10,phase:i+n});}
+ if(milestoneMove){sun.push({x:300+(n%3)*35,y:235,w:88,h:15,kind:'moving',phase:n+1,originX:300+(n%3)*35,range:34+tier*5});moon.push({x:545-(n%3)*25,y:270,w:82,h:15,kind:'moving',phase:n+2,originX:545-(n%3)*25,range:30+tier*5});}\n if(tier>=2){for(let i=0;i<2+tier;i++)hazards.push({x:235+i*145,y:455-(i%2)*40,r:10,phase:i+n});}
  return{base,sun,moon,hazards};
 }
 function activePlatforms(){return [...layout.base,...layout[world]]}
@@ -64,7 +64,7 @@ function update(){
    if(p.kind==='fragile'){p.stand=(p.stand||0)+1;if(p.stand>75){p.gone=true;player.onGround=false}}
   }
  }
- for(const s of stars){if(!s.got&&s.world===world&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<25){s.got=true;collected++;$('starCount').textContent=collected;showToast('★ Star collected!')}}
+ for(const s of stars){if(!s.got&&s.world===world&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<25){s.got=true;collected++;$('starCount').textContent=collected;showToast('🪙 Coin collected!')}}
  if(player.y>H+35){player.x=55;player.y=420;player.vy=0;showToast('Try a different route!')}
  if(collected===3&&player.x+player.w>770&&player.y+player.h>365&&player.y<430)winLevel();
 }
@@ -72,7 +72,7 @@ function winLevel(){
  won=true;running=false;best=Math.max(best,level+2);localStorage.setItem('flipBest100',best);
  $('modalIcon').textContent='✦';$('modalEyebrow').textContent=rankNames[rankOf(level)]+' RANK · LEVEL COMPLETE';
  $('modalTitle').textContent=level===99?'DIAMOND MASTER!':'LEVEL CLEARED!';
- $('modalText').textContent=level===99?'You conquered all 100 levels. You are the Flip World Diamond Master!':'Three stars collected. The next level adds a new twist — keep going!';
+ $('modalText').textContent=level===99?'You conquered all 100 levels. You are the Flip World Diamond Master!':'Three coins collected. The next level adds a new twist — keep going!';
  $('mainAction').textContent=level===99?'PLAY AGAIN':'NEXT LEVEL';$('levelsAction').textContent='LEVEL SELECT';
  $('mainAction').onclick=mainAction;$('levelsAction').onclick=levelSelect;$('overlay').classList.remove('hidden');
 }
@@ -84,12 +84,12 @@ function draw(){
   if(pl.gone)continue;ctx.globalAlpha=pl.kind==='fragile'?.75:1;ctx.fillStyle=pl.kind==='moving'?'#8de0d0':p.platform;roundRect(pl.x,pl.y,pl.w,pl.h,7);ctx.fill();ctx.fillStyle=p.edge;roundRect(pl.x,pl.y+pl.h-4,pl.w,4,3);ctx.fill();ctx.globalAlpha=1;
  }
  ctx.save();ctx.translate(806,365);ctx.strokeStyle=collected===3?'#fff2a8':'#8790ad';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,18,28,42,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=collected===3?'#fff9d1':'#697493';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,18,17,31,0,0,Math.PI*2);ctx.stroke();ctx.restore();
- for(const s of stars){if(s.got)continue;ctx.fillStyle=s.world===world?'#fff5b0':'#aab0c8';ctx.shadowColor='#fff2a0';ctx.shadowBlur= s.world===world?18:3;starShape(s.x,s.y+Math.sin(Date.now()/350+s.phase)*5,10);ctx.fill();ctx.shadowBlur=0}
+ for(const s of stars){if(s.got)continue;drawCoin(s.x,s.y+Math.sin(Date.now()/350+s.phase)*5,s.phase%2===0?'silver':'gold',s.world===world)}
  ctx.fillStyle=world==='sun'?'#3e3151':'#f0edff';ctx.shadowColor=world==='sun'?'#fff1b5':'#a99aff';ctx.shadowBlur=18;roundRect(player.x,player.y,player.w,player.h,8);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=world==='sun'?'#fff1b5':'#57518c';ctx.fillRect(player.x+6,player.y+9,4,4);ctx.fillRect(player.x+16,player.y+9,4,4);
  ctx.fillStyle='#ffffffaa';ctx.font='12px monospace';ctx.fillText('START',18,460);ctx.fillText(collected===3?'PORTAL OPEN':'PORTAL LOCKED',740,445);
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function starShape(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()}
+function drawCoin(x,y,type,active){const gold=type==='gold';ctx.save();ctx.globalAlpha=active?1:.38;ctx.shadowColor=gold?'#ffd45a':'#dce7f5';ctx.shadowBlur=active?14:2;ctx.fillStyle=gold?'#e9ad35':'#aebdce';ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=gold?'#fff0a0':'#eef5ff';ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle=gold?'#fff0a0':'#f4f8ff';ctx.font='bold 10px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(gold?'G':'S',x,y+0.5);ctx.restore()}
 function frame(){update();draw();requestAnimationFrame(frame)}
 function showMenu(title,text,action='START ADVENTURE'){running=false;$('modalIcon').textContent='✦';$('modalEyebrow').textContent='A REALITY-SWITCHING PUZZLE';$('modalTitle').textContent=title;$('modalText').textContent=text;$('mainAction').textContent=action;$('mainAction').onclick=mainAction;$('levelsAction').textContent='LEVEL SELECT';$('levelsAction').onclick=levelSelect;$('overlay').classList.remove('hidden')}
 function levelSelect(){
@@ -110,5 +110,5 @@ function bindHold(id,key){let el=$(id);el.addEventListener('pointerdown',e=>{e.p
 bindHold('leftBtn','left');bindHold('rightBtn','right');
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key.toLowerCase()==='f')flip()});
 window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false});
-loadLevel(0);showMenu('FLIP WORLD','Collect three stars, switch between Sun and Moon worlds, and reach the portal. There are 100 levels across five ranks.');$('mainAction').textContent='START ADVENTURE';$('mainAction').onclick=mainAction;frame();
+loadLevel(0);showMenu('FLIP WORLD','Collect three silver and gold coins, switch between Sun and Moon worlds, and reach the portal. There are 100 levels across five ranks.');$('mainAction').textContent='START ADVENTURE';$('mainAction').onclick=mainAction;frame();
 })();
