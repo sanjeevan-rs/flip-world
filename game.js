@@ -22,7 +22,8 @@ function makeLevel(n){
   (i%2===0?sun:moon).push(p);
  }
  if(tier>=1){sun.push({x:Math.max(180,360-(n%5)*12),y:285-(n%3)*12,w:70,h:14,kind:'normal'});moon.push({x:480+(n%4)*10,y:315-(n%4)*10,w:70,h:14,kind:'normal'});}
- if(milestoneMove){sun.push({x:300+(n%3)*35,y:235,w:88,h:15,kind:'moving',phase:n+1,originX:300+(n%3)*35,range:34+tier*5});moon.push({x:545-(n%3)*25,y:270,w:82,h:15,kind:'moving',phase:n+2,originX:545-(n%3)*25,range:30+tier*5});}\n if(tier>=2){for(let i=0;i<2+tier;i++)hazards.push({x:235+i*145,y:455-(i%2)*40,r:10,phase:i+n});}
+ if(milestoneMove){sun.push({x:300+(n%3)*35,y:235,w:88,h:15,kind:'moving',phase:n+1,originX:300+(n%3)*35,range:34+tier*5});moon.push({x:545-(n%3)*25,y:270,w:82,h:15,kind:'moving',phase:n+2,originX:545-(n%3)*25,range:30+tier*5});}
+ if(tier>=2){for(let i=0;i<2+tier;i++)hazards.push({x:235+i*145,y:455-(i%2)*40,r:10,phase:i+n});}
  return{base,sun,moon,hazards};
 }
 function activePlatforms(){return [...layout.base,...layout[world]]}
