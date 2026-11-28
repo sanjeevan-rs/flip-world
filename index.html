@@ -1,21 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10152b"><title>FLIP WORLD — Change the World. Find Your Way.</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1022">
+<title>FLIP WORLD — Change the World. Find Your Way.</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app-shell">
-<header class="topbar"><a class="brand" href="#" aria-label="Flip World home"><span class="brand-mark">✦</span><span>FLIP<span class="brand-accent">WORLD</span></span></a><div class="top-actions"><span class="progress-pill">WORLD <b id="worldLabel">SUN</b></span><button class="icon-btn" id="soundBtn" aria-label="Sound status">♫</button><button class="icon-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button></div></header>
-<main>
-<section class="hero-row"><div><p class="eyebrow">A REALITY-SWITCHING PUZZLE ADVENTURE</p><h1>Change the world.<br><em>Find your way.</em></h1><p class="subtitle">Two worlds. One path. Think in both realities.</p></div><div class="hero-badge"><span>✧</span><small>BRONZE<br>LEVEL 1 / 100</small></div></section>
-<section class="game-card">
-<div class="game-toolbar"><div><span class="level-kicker">CURRENT LEVEL</span><strong id="levelName">001 — First Steps</strong></div><div class="stats"><span>🪙 <b id="starCount">0</b>/3</span><span>LEVEL <b id="levelNum">1</b>/100</span></div></div>
-<div class="canvas-wrap"><canvas id="game" width="900" height="520" aria-label="Flip World puzzle game"></canvas><div class="toast" id="toast">Tap FLIP to switch realities</div><div class="overlay" id="overlay"><div class="modal"><div class="modal-icon" id="modalIcon">✦</div><p class="eyebrow" id="modalEyebrow">WELCOME TO</p><h2 id="modalTitle">FLIP WORLD</h2><p id="modalText">Collect three silver and gold coins, then reach the portal. Some platforms exist only in one world.</p><div class="modal-actions"><button class="primary-btn" id="mainAction">START ADVENTURE</button><button class="secondary-btn" id="levelsAction">LEVEL SELECT</button></div></div></div></div>
-<div class="game-controls"><div class="move-controls"><button class="control-btn" id="leftBtn" aria-label="Move left">◀</button><button class="control-btn" id="rightBtn" aria-label="Move right">▶</button></div><button class="flip-btn" id="flipBtn"><span>⇄</span> FLIP WORLD</button><button class="jump-btn" id="jumpBtn">JUMP ↑</button></div>
-<div class="hint-row"><span>⌨ Arrow keys / A-D to move · Space to jump · F to flip</span><span>✦ Collect 3 stars to unlock the portal</span></div>
-</section>
-<section class="bottom-row"><div class="tip-card"><span class="tip-icon">☼</span><div><b>Sun World</b><small>Golden platforms & warm skies</small></div></div><div class="tip-card moon"><span class="tip-icon">☾</span><div><b>Moon World</b><small>Violet platforms & quiet mysteries</small></div></div><button class="levels-link" id="openLevels">VIEW ALL 100 LEVELS ↗</button></section>
-</main><footer>FLIP WORLD <span>·</span> Five ranks. One hundred challenges.</footer>
-</div><script src="game.js"></script></body></html>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Flip World"><span class="brand-icon">◈</span><span>FLIP<span>WORLD</span></span></a>
+    <div class="top-stats"><span id="rankBadge" class="rank-badge">BRONZE</span><span class="level-label">LEVEL <b id="levelNumber">01</b> / 100</span></div>
+    <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫</button>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">TWO WORLDS. ONE WAY FORWARD.</p><h1>Change the world.<br><em>Find your way.</em></h1><p class="intro-copy">Flip between Sun World and Moon World, collect the coins, and reach the portal.</p></div>
+      <div class="world-key"><span><i class="sun-dot"></i> SUN WORLD</span><span><i class="moon-dot"></i> MOON WORLD</span></div>
+    </section>
+    <section class="game-card">
+      <div class="game-toolbar">
+        <div class="objective"><span class="objective-icon">◎</span><span id="objectiveText">Collect all 3 coins and find the portal</span></div>
+        <div class="coin-counter"><span class="coin silver"></span><b id="coinCount">0</b><small>/ 3</small></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="900" height="520" aria-label="Flip World game area"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-panel">
+            <div class="portal-mark">◈</div>
+            <p class="eyebrow" id="overlayEyebrow">WELCOME TO</p>
+            <h2 id="overlayTitle">FLIP WORLD</h2>
+            <p id="overlayText">Two realities. One adventure. Can you find the way?</p>
+            <button id="mainAction" class="primary-btn">START ADVENTURE <span>→</span></button>
+            <button id="levelsAction" class="text-btn">CHOOSE LEVEL</button>
+          </div>
+        </div>
+        <div id="levelPicker" class="level-picker hidden">
+          <div class="picker-head"><div><p class="eyebrow">YOUR JOURNEY</p><h3>Choose a level</h3></div><button id="closeLevels" class="icon-btn">✕</button></div>
+          <div id="levelGrid" class="level-grid"></div>
+        </div>
+        <div class="world-indicator" id="worldIndicator"><i class="sun-dot"></i> SUN WORLD</div>
+      </div>
+      <div class="game-controls">
+        <div class="control-hint"><kbd>←</kbd><kbd>→</kbd> MOVE <kbd>SPACE</kbd> JUMP <kbd>SHIFT</kbd> FLIP</div>
+        <div class="action-controls">
+          <button id="flipBtn" class="control-btn flip-control"><span>⇄</span> FLIP WORLD</button>
+          <button id="pauseBtn" class="control-btn">Ⅱ PAUSE</button>
+          <button id="restartBtn" class="control-btn">↻ RESTART</button>
+        </div>
+      </div>
+      <div class="mobile-controls">
+        <div class="move-controls"><button id="leftBtn" aria-label="Move left">←</button><button id="rightBtn" aria-label="Move right">→</button></div>
+        <div class="move-controls"><button id="jumpBtn" class="jump-control">JUMP</button><button id="mobileFlipBtn" class="flip-control">FLIP</button></div>
+      </div>
+    </section>
+    <section class="progress-section">
+      <div><p class="eyebrow">YOUR PROGRESS</p><h3>100 levels. 5 worlds.</h3></div>
+      <div class="progress-track"><div id="progressFill"></div></div>
+      <p class="progress-copy"><b id="progressText">0 / 100</b> levels completed</p>
+      <div class="rank-list"><span class="bronze">01–20 <b>BRONZE</b></span><span class="silver-rank">21–40 <b>SILVER</b></span><span class="gold-rank">41–60 <b>GOLD</b></span><span class="platinum">61–80 <b>PLATINUM</b></span><span class="diamond">81–100 <b>DIAMOND</b></span></div>
+    </section>
+  </main>
+  <footer>FLIP WORLD <span>•</span> A world-changing puzzle adventure</footer>
+</div>
+<script src="game.js" defer></script>
+</body>
+</html>
