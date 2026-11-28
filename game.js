@@ -1,115 +1,83 @@
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=900,H=520;
-const $=id=>document.getElementById(id);
-const MAX=100,rankNames=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'];
-const rankOf=n=>Math.min(4,Math.floor(n/20));
-const names=['First Steps','A Different Way','Split Decision','High Ground','The Crossing','Vanishing Point','Moon Bridge','Step by Step','The Long Leap','Hidden Route','Tick Tock','Moving Lines','Twin Paths','The Switchback','Orbit','Mirror Maze','Star Sequence','Between Worlds','Final Passage','The Last Flip'];
-const palettes={sun:{sky1:'#ffe7a5',sky2:'#f4b45e',platform:'#fff0c4',edge:'#e5a84e',accent:'#fff8d9'},moon:{sky1:'#242a65',sky2:'#151a3b',platform:'#aaa1ff',edge:'#6557bd',accent:'#e4ddff'}};
-let level=0,world='sun',running=false,paused=false,won=false,stars=[],collected=0,toastTimer=0,frameNo=0;
-let best=Math.max(1,Number(localStorage.getItem('flipBest100')||localStorage.getItem('flipBest')||1));
-const player={x:55,y:420,w:25,h:32,vx:0,vy:0,onGround:false};
-const keys={left:false,right:false};
-let layout={base:[],sun:[],moon:[],hazards:[]};
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const W=900,H=520,MAX=100,GRAVITY=.58;
+let level=1,world=0,running=false,paused=false,won=false,coins=[],platforms=[],player={},portal={},camera=0,keys={},touch={left:false,right:false},last=0,raf=0,soundOn=true;
+let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Math.max(1,Math.min(100,completed+1));
+const rankNames=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'];
+const rankOf=n=>Math.min(4,Math.floor((n-1)/20));
+const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
+const rand=(n)=>Math.abs(Math.sin(n*127.1+level*311.7)*43758.5453)%1;
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function makeLevel(n){
- const tier=rankOf(n),difficulty=(n%20)/19,base=[{x:0,y:478,w:900,h:42,both:true},{x:770,y:395,w:130,h:18,both:true}],sun=[],moon=[],hazards=[];
- const milestoneMove=(n+1)%5===0;const count=6+tier+Math.floor(difficulty*3),step= Math.max(73,Math.min(105,112-tier*6-difficulty*8));
- let previousY=405;
- for(let i=0;i<count;i++){
-  const x=105+i*step, y=Math.max(175,Math.min(420,previousY+((i*17+n*7)%3-1)*(24+tier*5)));
-  previousY=y;
-  const width=Math.max(48,92-tier*8-Math.floor(difficulty*8));
-  const p={x,y,w:width,h:15,kind:(milestoneMove&&i%3===1)?'moving':((tier>=2&&i%4===2)?'fragile':(tier>=3&&i%5===3?'moving':'normal')),phase:(i*1.7+n)%6,originX:x,range:(milestoneMove||tier>=3)?22+tier*7:0};
-  (i%2===0?sun:moon).push(p);
+ const difficulty=Math.floor((n-1)/10),count=5+Math.min(5,difficulty),gap=Math.max(135,177-difficulty*5),baseY=405;
+ platforms=[{x:0,y:baseY,w:190,h:22,world:2,moving:false},{x:0,y:0,w:0,h:0,world:2}];
+ for(let i=1;i<=count;i++){
+  const x=145+i*gap,variation=(rand(i)-.5)*Math.min(95,35+difficulty*8);
+  const y=Math.max(220,Math.min(420,baseY- i*10+variation));
+  const w=Math.max(82,126-difficulty*5);
+  const moving=n%5===0&&i%2===0;
+  platforms.push({x,y,w,h:17,world:(i+n)%2,moving,origin:x,range:25+Math.min(45,difficulty*5),speed:.7+rand(i+9)*.5,phase:rand(i+17)*6.28,gone:false});
  }
- if(tier>=1){sun.push({x:Math.max(180,360-(n%5)*12),y:285-(n%3)*12,w:70,h:14,kind:'normal'});moon.push({x:480+(n%4)*10,y:315-(n%4)*10,w:70,h:14,kind:'normal'});}
- if(milestoneMove){sun.push({x:300+(n%3)*35,y:235,w:88,h:15,kind:'moving',phase:n+1,originX:300+(n%3)*35,range:34+tier*5});moon.push({x:545-(n%3)*25,y:270,w:82,h:15,kind:'moving',phase:n+2,originX:545-(n%3)*25,range:30+tier*5});}
- if(tier>=2){for(let i=0;i<2+tier;i++)hazards.push({x:235+i*145,y:455-(i%2)*40,r:10,phase:i+n});}
- return{base,sun,moon,hazards};
+ const endX=platforms[platforms.length-1].x+gap+20;
+ platforms.push({x:endX,y:baseY-30,w:190,h:22,world:2,moving:false});
+ portal={x:endX+125,y:baseY-93};
+ const coinPlatforms=[platforms[2],platforms[Math.min(4,platforms.length-2)],platforms[platforms.length-2]];
+ coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:false,kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world}));
+ player={x:55,y:baseY-43,vx:0,vy:0,w:27,h:36,onGround:false,flipFlash:0};
+ camera=0;world=0;won=false;
+ $('coinCount').textContent='0';$('levelNumber').textContent=String(n).padStart(2,'0');
+ $('rankBadge').textContent=rankNames[rankOf(n)];$('rankBadge').style.borderColor=rankColor[rankOf(n)];$('rankBadge').style.color=rankColor[rankOf(n)];
+ $('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
+ updateWorldLabel();
 }
-function activePlatforms(){return [...layout.base,...layout[world]]}
-function updateHud(){
- $('starCount').textContent=collected;$('worldLabel').textContent=world.toUpperCase();
- $('worldLabel').style.color=world==='sun'?'#ffd36b':'#b8aaff';
- $('levelNum').textContent=level+1;
- $('levelName').textContent=String(level+1).padStart(3,'0')+' — '+names[level%20];
- const badge=document.querySelector('.hero-badge small');if(badge)badge.innerHTML=rankNames[rankOf(level)]+'<br>LEVEL '+(level+1)+' / 100';
- const stats=document.querySelector('.stats span:last-child');if(stats)stats.innerHTML='LEVEL <b>'+(level+1)+'</b>/100';
+function active(p){return p.world===2||p.world===world}
+function updateWorldLabel(){const el=$('worldIndicator');el.innerHTML=world===0?'<i class="sun-dot"></i> SUN WORLD':'<i class="moon-dot"></i> MOON WORLD';}
+function start(){makeLevel(level);running=true;paused=false;$('overlay').classList.add('hidden');$('levelPicker').classList.add('hidden');$('pauseBtn').textContent='Ⅱ PAUSE';last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}
+function showOverlay(title,eyebrow,body,button){$('overlayTitle').textContent=title;$('overlayEyebrow').textContent=eyebrow;$('overlayText').textContent=body;$('mainAction').innerHTML=button+' <span>→</span>';$('overlay').classList.remove('hidden')}
+function mainAction(){if(won){level=Math.min(MAX,level+1);start()}else if(!running){start()}else if(paused){paused=false;$('overlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ PAUSE';last=performance.now()}}
+function setPause(){if(!running||won)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';if(paused)showOverlay('PAUSED','TAKE A BREATHER','Your progress in this level is safe.','RESUME');else{$('overlay').classList.add('hidden');last=performance.now()}}
+function jump(){if(running&&!paused&&player.onGround){player.vy=-12.4;player.onGround=false}}
+function flip(){if(!running||paused)return;world=1-world;player.flipFlash=15;updateWorldLabel();if(soundOn)beep(540,.06)}
+function beep(freq,duration){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=new A(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch(e){}}
+function update(dt){
+ const step=Math.min(dt/16.67,2),left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right;
+ player.vx=left?-4.1:right?4.1:player.vx*.78;
+ player.x+=player.vx*step;player.x=Math.max(0,Math.min(player.x,platforms[platforms.length-1].x+220));
+ for(const p of platforms){if(p.moving&&!p.gone)p.x=p.origin+Math.sin(performance.now()/650*p.speed+p.phase)*p.range}
+ const oldBottom=player.y+player.h;player.vy=Math.min(13,player.vy+GRAVITY*step);player.y+=player.vy*step;player.onGround=false;
+ for(const p of platforms){if(!p.gone&&active(p)&&player.vy>=0&&oldBottom<=p.y+5&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+ if(player.y>H+90){makeLevel(level);return}
+ for(const c of coins){if(!c.got&&c.world===world&&Math.hypot(player.x+player.w/2-c.x,player.y+player.h/2-c.y)<27){c.got=true;const got=coins.filter(x=>x.got).length;$('coinCount').textContent=got;if(soundOn)beep(780,.08)}}
+ const got=coins.every(c=>c.got);
+ if(got&&Math.abs((player.x+player.w/2)-portal.x)<30&&Math.abs((player.y+player.h/2)-portal.y)<55){win()}
+ camera=Math.max(0,Math.min(player.x-270,platforms[platforms.length-1].x+250-W));
+ if(player.flipFlash>0)player.flipFlash-=step;
 }
-function reset(){
- player.x=55;player.y=420;player.vx=player.vy=0;player.onGround=false;collected=0;
- const all=[...layout.sun,...layout.moon].filter(p=>p.x>100&&p.x<750);
- stars=[];
- for(let i=0;i<3;i++){const p=all[(i*2+level)%all.length]||{x:180+i*180,y:350};stars.push({x:p.x+p.w/2,y:p.y-27,got:false,world:layout.sun.includes(p)?'sun':'moon',phase:i});}
- won=false;updateHud();
-}
-function loadLevel(n){
- level=Math.max(0,Math.min(MAX-1,n));layout=makeLevel(level);world='sun';reset();running=true;paused=false;
- $('overlay').classList.add('hidden');$('mainAction').onclick=mainAction;$('levelsAction').onclick=levelSelect;
- showToast(rankNames[rankOf(level)]+' challenge · Level '+(level+1));
-}
-function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
-function flip(){
- if(!running||paused||won)return;world=world==='sun'?'moon':'sun';updateHud();
- const ps=activePlatforms();if(!ps.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h<=p.y+8&&player.y+player.h>=p.y-14))player.vy=Math.max(player.vy,1);
- showToast(world==='sun'?'☼ SUN WORLD':'☾ MOON WORLD');
-}
-function jump(){if(running&&!paused&&player.onGround){player.vy=-12.5;player.onGround=false}}
-function update(){
- if(!running||paused||won)return;frameNo++;
- for(const p of [...layout.sun,...layout.moon])if(p.kind==='moving')p.x=p.originX+Math.sin(frameNo/45+p.phase)*p.range;
- player.vx=keys.left?-4.2:keys.right?4.2:0;player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx));
- player.vy+=.55;const oldY=player.y;player.y+=player.vy;player.onGround=false;
- for(const p of activePlatforms()){
-  if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+6&&player.y+player.h>=p.y&&player.vy>=0){
-   player.y=p.y-player.h;player.vy=0;player.onGround=true;
-   if(p.kind==='fragile'){p.stand=(p.stand||0)+1;if(p.stand>75){p.gone=true;player.onGround=false}}
-  }
- }
- for(const s of stars){if(!s.got&&s.world===world&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<25){s.got=true;collected++;$('starCount').textContent=collected;showToast('🪙 Coin collected!')}}
- if(player.y>H+35){player.x=55;player.y=420;player.vy=0;showToast('Try a different route!')}
- if(collected===3&&player.x+player.w>770&&player.y+player.h>365&&player.y<430)winLevel();
-}
-function winLevel(){
- won=true;running=false;best=Math.max(best,level+2);localStorage.setItem('flipBest100',best);
- $('modalIcon').textContent='✦';$('modalEyebrow').textContent=rankNames[rankOf(level)]+' RANK · LEVEL COMPLETE';
- $('modalTitle').textContent=level===99?'DIAMOND MASTER!':'LEVEL CLEARED!';
- $('modalText').textContent=level===99?'You conquered all 100 levels. You are the Flip World Diamond Master!':'Three coins collected. The next level adds a new twist — keep going!';
- $('mainAction').textContent=level===99?'PLAY AGAIN':'NEXT LEVEL';$('levelsAction').textContent='LEVEL SELECT';
- $('mainAction').onclick=mainAction;$('levelsAction').onclick=levelSelect;$('overlay').classList.remove('hidden');
-}
+function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';$('levelPicker').classList.add('hidden');showOverlay(level===100?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===100?'You completed all 100 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===100?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
+function loop(now){if(!raf)return;const dt=now-last;last=now;if(running&&!paused)update(dt);draw();raf=requestAnimationFrame(loop)}
 function draw(){
- const p=palettes[world],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,p.sky1);g.addColorStop(1,p.sky2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.globalAlpha=.2;for(let i=0;i<38;i++){ctx.fillStyle=p.accent;ctx.beginPath();ctx.arc((i*137+level*19)%W,(i*71)%H,(i%3)+1,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- ctx.fillStyle=world==='sun'?'#fff5cf':'#e4e0ff';ctx.beginPath();ctx.arc(790,82,35,0,Math.PI*2);ctx.fill();
- for(const pl of activePlatforms()){
-  if(pl.gone)continue;ctx.globalAlpha=pl.kind==='fragile'?.75:1;ctx.fillStyle=pl.kind==='moving'?'#8de0d0':p.platform;roundRect(pl.x,pl.y,pl.w,pl.h,7);ctx.fill();ctx.fillStyle=p.edge;roundRect(pl.x,pl.y+pl.h-4,pl.w,4,3);ctx.fill();ctx.globalAlpha=1;
- }
- ctx.save();ctx.translate(806,365);ctx.strokeStyle=collected===3?'#fff2a8':'#8790ad';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,18,28,42,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=collected===3?'#fff9d1':'#697493';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,18,17,31,0,0,Math.PI*2);ctx.stroke();ctx.restore();
- for(const s of stars){if(s.got)continue;drawCoin(s.x,s.y+Math.sin(Date.now()/350+s.phase)*5,s.phase%2===0?'silver':'gold',s.world===world)}
- ctx.fillStyle=world==='sun'?'#3e3151':'#f0edff';ctx.shadowColor=world==='sun'?'#fff1b5':'#a99aff';ctx.shadowBlur=18;roundRect(player.x,player.y,player.w,player.h,8);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=world==='sun'?'#fff1b5':'#57518c';ctx.fillRect(player.x+6,player.y+9,4,4);ctx.fillRect(player.x+16,player.y+9,4,4);
- ctx.fillStyle='#ffffffaa';ctx.font='12px monospace';ctx.fillText('START',18,460);ctx.fillText(collected===3?'PORTAL OPEN':'PORTAL LOCKED',740,445);
+ const sun=world===0;const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,sun?'#29324f':'#171b43');bg.addColorStop(1,sun?'#101c35':'#090f2c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.save();for(let i=0;i<65;i++){const x=((i*137-camera*.18)%W+W)%W,y=(i*71)%300;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillStyle=sun?'#ffe4a2':'#d6d2ff';ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ ctx.fillStyle=sun?'#ffd36b':'#aaa0ff';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(sun?760:130,90,55,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ ctx.translate(-camera,0);
+ for(const p of platforms){if(p.gone||!active(p))continue;ctx.fillStyle=p.world===2?'#52617e':sun?'#e4a94f':'#8276d6';ctx.shadowColor=p.world===2?'#aab9d9':sun?'#ffd36b':'#a99aff';ctx.shadowBlur=12;roundRect(p.x,p.y,p.w,p.h,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffffff30';ctx.fillRect(p.x+8,p.y+3,p.w-16,3);if(p.moving){ctx.strokeStyle='#fff8';ctx.setLineDash([4,5]);ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10);ctx.setLineDash([])}}
+ for(const c of coins){if(c.got||c.world!==world)continue;ctx.save();ctx.translate(c.x,c.y);ctx.shadowColor=c.kind==='gold'?'#ffd36b':'#e2eaff';ctx.shadowBlur=16;ctx.fillStyle=c.kind==='gold'?'#ffc94f':'#dce5f5';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=c.kind==='gold'?'#fff0ad':'#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+ const all=coins.every(c=>c.got);ctx.save();ctx.translate(portal.x,portal.y);ctx.strokeStyle=all?'#80f2d0':'#697594';ctx.lineWidth=5;ctx.shadowColor=all?'#80f2d0':'#697594';ctx.shadowBlur=all?24:5;ctx.beginPath();ctx.ellipse(0,0,20,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=all?'#80f2d022':'#69759418';ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);if(player.flipFlash>0){ctx.strokeStyle='#fff';ctx.globalAlpha=player.flipFlash/15;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.stroke()}ctx.shadowColor=sun?'#ffd36b':'#b7aaff';ctx.shadowBlur=18;ctx.fillStyle='#f5f7ff';roundRect(-player.w/2,-player.h/2,player.w,player.h,9);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#26314d';ctx.fillRect(-7,-6,4,4);ctx.fillRect(4,-6,4,4);ctx.fillStyle=sun?'#ffc85b':'#a99aff';ctx.fillRect(-6,7,12,3);ctx.restore();
+ ctx.restore();
+ ctx.fillStyle='#ffffff70';ctx.font='11px DM Mono,monospace';ctx.fillText('FLIP WORLD  •  '+rankNames[rankOf(level)],W-180,H-16);
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function drawCoin(x,y,type,active){const gold=type==='gold';ctx.save();ctx.globalAlpha=active?1:.38;ctx.shadowColor=gold?'#ffd45a':'#dce7f5';ctx.shadowBlur=active?14:2;ctx.fillStyle=gold?'#e9ad35':'#aebdce';ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=gold?'#fff0a0':'#eef5ff';ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle=gold?'#fff0a0':'#f4f8ff';ctx.font='bold 10px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(gold?'G':'S',x,y+0.5);ctx.restore()}
-function frame(){update();draw();requestAnimationFrame(frame)}
-function showMenu(title,text,action='START ADVENTURE'){running=false;$('modalIcon').textContent='✦';$('modalEyebrow').textContent='A REALITY-SWITCHING PUZZLE';$('modalTitle').textContent=title;$('modalText').textContent=text;$('mainAction').textContent=action;$('mainAction').onclick=mainAction;$('levelsAction').textContent='LEVEL SELECT';$('levelsAction').onclick=levelSelect;$('overlay').classList.remove('hidden')}
-function levelSelect(){
- const old=document.getElementById('levelGrid');if(old)old.remove();
- $('modalIcon').textContent='▦';$('modalEyebrow').textContent='FIVE RANKS · 100 CHALLENGES';$('modalTitle').textContent='CHOOSE A LEVEL';$('modalText').textContent='Unlocked through level '+Math.min(best,100)+'. Complete levels to unlock the next one.';
- const grid=document.createElement('div');grid.id='levelGrid';grid.style.cssText='display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:0 auto 14px;max-width:390px;max-height:190px;overflow:auto;padding:4px';
- for(let i=0;i<MAX;i++){let b=document.createElement('button');b.textContent=i+1;b.disabled=i>=best;b.title=rankNames[rankOf(i)]+' · Level '+(i+1);b.style.cssText='padding:7px 1px;border-radius:7px;border:1px solid #ffffff25;background:'+(i<best?['#8b633d','#8b8e9b','#b98b36','#8a80bd','#3d9db0'][rankOf(i)]:'#171c30')+';color:'+(i<best?'#fff':'#65708f')+';font-size:10px;cursor:pointer';b.onclick=()=>{grid.remove();loadLevel(i)};grid.appendChild(b)}
- document.querySelector('.modal').insertBefore(grid,document.querySelector('.modal-actions'));
- $('mainAction').textContent='CONTINUE';$('mainAction').onclick=()=>{grid.remove();loadLevel(Math.min(best-1,99))};
- $('levelsAction').textContent='CLOSE';$('levelsAction').onclick=()=>{$('overlay').classList.add('hidden');running=true};
- $('overlay').classList.remove('hidden');
-}
-function mainAction(){const t=$('mainAction').textContent;if(t==='NEXT LEVEL')loadLevel(Math.min(level+1,99));else if(t==='PLAY AGAIN')loadLevel(0);else loadLevel(level)}
-$('levelsAction').onclick=levelSelect;$('openLevels').onclick=levelSelect;$('flipBtn').onclick=flip;$('jumpBtn').onclick=jump;
-$('pauseBtn').onclick=()=>{if(!running&&!paused)return;paused=!paused;if(paused)showMenu('PAUSED','Take a breath. Your level progress is safe.','RESUME');else{$('overlay').classList.add('hidden');running=true}};
-$('soundBtn').onclick=()=>{showToast('Sound effects are not enabled yet')};
-function bindHold(id,key){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
-bindHold('leftBtn','left');bindHold('rightBtn','right');
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key.toLowerCase()==='f')flip()});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false});
-loadLevel(0);showMenu('FLIP WORLD','Collect three silver and gold coins, switch between Sun and Moon worlds, and reach the portal. There are 100 levels across five ranks.');$('mainAction').textContent='START ADVENTURE';$('mainAction').onclick=mainAction;frame();
+function picker(){const grid=$('levelGrid');grid.innerHTML='';for(let i=1;i<=MAX;i++){const b=document.createElement('button');b.className='level-tile'+(i>unlocked?' locked':'')+(i===level?' current':'');b.textContent=String(i).padStart(2,'0');b.disabled=i>unlocked;b.addEventListener('click',()=>{level=i;start()});grid.appendChild(b)}$('levelPicker').classList.remove('hidden');$('overlay').classList.add('hidden')}
+function bindHold(id,prop){const b=$(id);const on=e=>{e.preventDefault();touch[prop]=true};const off=e=>{e.preventDefault();touch[prop]=false};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off))}
+$('mainAction').addEventListener('click',mainAction);$('levelsAction').addEventListener('click',picker);$('closeLevels').addEventListener('click',()=>$('levelPicker').classList.add('hidden'));
+$('flipBtn').addEventListener('click',flip);$('mobileFlipBtn').addEventListener('click',flip);$('pauseBtn').addEventListener('click',setPause);$('restartBtn').addEventListener('click',()=>{start()});
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').style.opacity=soundOn?'1':'.5'});
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});bindHold('leftBtn','left');bindHold('rightBtn','right');
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Shift','ArrowUp'].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key==='Shift'||e.key==='f'||e.key==='F')flip();if(e.key==='Escape')setPause()});
+window.addEventListener('keyup',e=>{keys[e.key]=false});
+window.addEventListener('blur',()=>{keys={};touch={left:false,right:false}});
+window.addEventListener('resize',resize);
+makeLevel(1);resize();$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
 })();
