@@ -1,11 +1,11 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
-const W=900,H=520,MAX=100,GRAVITY=.52;
+const W=900,H=520,MAX=120,GRAVITY=.52;
 let level=1,world=0,running=false,paused=false,won=false,coins=[],platforms=[],player={},portal={},camera=0,keys={},touch={left:false,right:false},last=0,raf=0,soundOn=true;
-let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Math.max(1,Math.min(100,completed+1));
+let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Math.max(1,Math.min(120,completed+1));
 const rankNames=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'];
-const rankOf=n=>Math.min(4,Math.floor((n-1)/20));
+const rankOf=n=>Math.min(4,Math.floor((n-1)/24));
 const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
 const rand=(n)=>Math.abs(Math.sin(n*127.1+level*311.7)*43758.5453)%1;
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
@@ -26,9 +26,9 @@ function makeLevel(n){
  coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:false,kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world}));
  player={x:55,y:baseY-43,vx:0,vy:0,w:27,h:36,onGround:false,flipFlash:0};
  camera=0;world=0;won=false;
- $('coinCount').textContent='0';$('levelNumber').textContent=String(n).padStart(2,'0');
+ $('coinCount').textContent='0';$('levelNumber').textContent=String(n).padStart(2,'0');$('levelLabelTotal')?.textContent;
  $('rankBadge').textContent=rankNames[rankOf(n)];$('rankBadge').style.borderColor=rankColor[rankOf(n)];$('rankBadge').style.color=rankColor[rankOf(n)];
- $('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
+ $('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';
  updateWorldLabel();
 }
 function active(p){return p.world===2||p.world===world}
@@ -80,7 +80,7 @@ window.addEventListener('keyup',e=>{keys[e.key]=false});
 window.addEventListener('blur',()=>{keys={};touch={left:false,right:false}});
 window.addEventListener('resize',resize);
 
-let chosenLand='';
+let chosenLand='';\nlet chosenStart=1;
 let chosenCharacter='Alwin';
 const screens=['homeScreen','charactersScreen','adventureScreen','rewardsScreen'];
 function showFront(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));}
@@ -89,7 +89,12 @@ $('charactersOpen').addEventListener('click',()=>showFront('charactersScreen'));
 $('rewardsOpen').addEventListener('click',()=>showFront('rewardsScreen'));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showFront(b.dataset.back)));
 document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{chosenCharacter=b.dataset.select;document.querySelectorAll('.hero-card').forEach(c=>c.classList.toggle('selected',c.dataset.character===chosenCharacter));document.querySelectorAll('[data-select]').forEach(x=>x.textContent=x.dataset.select===chosenCharacter?'SELECTED':'SELECT');}));
-document.querySelectorAll('[data-land]').forEach(b=>b.addEventListener('click',()=>{chosenLand=b.dataset.land;document.querySelectorAll('[data-land]').forEach(x=>x.classList.toggle('active',x===b));$('landChoice').textContent=chosenLand+' selected. Ready to play!';$('enterGame').disabled=false;}));
-$('enterGame').addEventListener('click',()=>{if(!chosenLand)return;showFront('homeScreen');$('homeScreen').classList.add('hidden');showOverlay('FLIP WORLD','WELCOME TO '+chosenLand.toUpperCase(),'Selected hero: '+chosenCharacter+'. Collect all coins and reach the portal.','START GAME');});
-\nmakeLevel(1);resize();\nshowFront('homeScreen');$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
+document.querySelectorAll('[data-land]').forEach(b=>b.addEventListener('click',()=>{chosenLand=b.dataset.land;chosenStart=Number(b.dataset.start||1);document.querySelectorAll('[data-land]').forEach(x=>x.classList.toggle('active',x===b));const landUnlocked=chosenStart===1||completed>=chosenStart-1; $('landChoice').textContent=landUnlocked?chosenLand+' selected. Levels '+String(chosenStart).padStart(2,'0')+'–'+String(chosenStart+39).padStart(2,'0')+'.':chosenLand+' is locked. Complete the previous land first.';$('enterGame').disabled=!landUnlocked;}));
+$('enterGame').addEventListener('click',()=>{if(!chosenLand)return;level=chosenStart;showFront('homeScreen');$('homeScreen').classList.add('hidden');showOverlay('FLIP WORLD','WELCOME TO '+chosenLand.toUpperCase(),'Selected hero: '+chosenCharacter+'. Collect all coins and reach the portal.','START GAME');});
+
+
+const introWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function playOpening(){ $('logoIntro').classList.remove('hidden');$('titleIntro').classList.add('hidden');$('homeScreen').classList.add('hidden');await introWait(2000);$('logoIntro').classList.add('hidden');$('titleIntro').classList.remove('hidden');await introWait(3000);$('titleIntro').classList.add('hidden');showFront('homeScreen');}
+\nmakeLevel(1);resize();
+playOpening();$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
 })();
