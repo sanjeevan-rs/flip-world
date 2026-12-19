@@ -79,5 +79,17 @@ window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Shift','
 window.addEventListener('keyup',e=>{keys[e.key]=false});
 window.addEventListener('blur',()=>{keys={};touch={left:false,right:false}});
 window.addEventListener('resize',resize);
-makeLevel(1);resize();$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
+
+let chosenLand='';
+let chosenCharacter='Alwin';
+const screens=['homeScreen','charactersScreen','adventureScreen','rewardsScreen'];
+function showFront(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+$('adventureOpen').addEventListener('click',()=>showFront('adventureScreen'));
+$('charactersOpen').addEventListener('click',()=>showFront('charactersScreen'));
+$('rewardsOpen').addEventListener('click',()=>showFront('rewardsScreen'));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showFront(b.dataset.back)));
+document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{chosenCharacter=b.dataset.select;document.querySelectorAll('.hero-card').forEach(c=>c.classList.toggle('selected',c.dataset.character===chosenCharacter));document.querySelectorAll('[data-select]').forEach(x=>x.textContent=x.dataset.select===chosenCharacter?'SELECTED':'SELECT');}));
+document.querySelectorAll('[data-land]').forEach(b=>b.addEventListener('click',()=>{chosenLand=b.dataset.land;document.querySelectorAll('[data-land]').forEach(x=>x.classList.toggle('active',x===b));$('landChoice').textContent=chosenLand+' selected. Ready to play!';$('enterGame').disabled=false;}));
+$('enterGame').addEventListener('click',()=>{if(!chosenLand)return;showFront('homeScreen');$('homeScreen').classList.add('hidden');showOverlay('FLIP WORLD','WELCOME TO '+chosenLand.toUpperCase(),'Selected hero: '+chosenCharacter+'. Collect all coins and reach the portal.','START GAME');});
+\nmakeLevel(1);resize();\nshowFront('homeScreen');$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
 })();
