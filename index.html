@@ -11,13 +11,15 @@
 <div class="app">
   <header class="topbar">
     <a class="brand" href="#" aria-label="Flip World"><span class="brand-icon">◈</span><span>FLIP<span>WORLD</span></span></a>
-    <div class="top-stats"><span id="rankBadge" class="rank-badge">BRONZE</span><span class="level-label">LEVEL <b id="levelNumber">01</b> / 100</span></div>
+    <div class="top-stats"><span id="rankBadge" class="rank-badge">BRONZE</span><span class="level-label">LEVEL <b id="levelNumber">01</b> / 120</span></div>
     <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫</button>
   </header>
 
-  <section id="homeScreen" class="front-screen">
-    <div class="front-brand"><div class="ss-mark">SS</div><p class="front-kicker">PRESENTS</p><h1>FLIP <span>WORLD</span></h1><p class="front-tagline">CHANGE THE WORLD. FIND YOUR WAY.</p>
-      <div class="front-actions"><button class="front-btn" id="adventureOpen">ADVENTURE <span>→</span></button><button class="front-btn secondary" id="charactersOpen">CHARACTERS <span>✦</span></button><button class="front-btn secondary" id="rewardsOpen">REWARDS <span>◈</span></button></div>
+  <section id="logoIntro" class="intro-screen"><svg class="royal-ss" viewBox="0 0 220 220" role="img" aria-label="SS royal monogram"><path d="M110 16 124 42 153 34 151 62 180 75 159 96 173 121 143 127 138 158 110 143 82 158 77 127 47 121 61 96 40 75 69 62 67 34 96 42Z" fill="none" stroke="white" stroke-width="3"/><path d="M75 76 145 76 M65 144 155 144" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M110 17 98 39 110 34 122 39Z" fill="white"/><text x="110" y="126" text-anchor="middle" fill="white" font-family="Georgia,serif" font-size="82" font-weight="bold" letter-spacing="-12">SS</text><path d="M73 169 Q110 191 147 169" fill="none" stroke="white" stroke-width="3"/></svg></section>
+  <section id="titleIntro" class="intro-screen hidden"><div class="title-lockup"><p class="front-kicker">WELCOME TO</p><h1>FLIP <span>WORLD</span></h1><p class="front-tagline">CHANGE THE WORLD. FIND YOUR WAY.</p></div></section>
+  <section id="homeScreen" class="front-screen hidden">
+    <div class="front-brand"><p class="front-kicker">MAIN MENU</p><h1>FLIP <span>WORLD</span></h1><p class="front-tagline">CHANGE THE WORLD. FIND YOUR WAY.</p>
+      <div class="front-actions"><button class="front-btn" id="charactersOpen">CHARACTERS <span>✦</span></button><button class="front-btn secondary" id="adventureOpen">ADVENTURE <span>→</span></button><button class="front-btn secondary" id="rewardsOpen">REWARDS <span>◈</span></button></div>
       <p class="front-note">TWO WORLDS. ONE WAY FORWARD.</p>
     </div>
   </section>
@@ -32,14 +34,15 @@
   </section>
   <section id="adventureScreen" class="front-screen hidden">
     <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">SELECT YOUR WORLD</p><h2>ADVENTURE</h2><p class="front-description">Choose a land to begin your journey.</p>
-      <div class="land-grid"><button class="land-card grass" data-land="Grass Land"><span>🌿</span><b>GRASS LAND</b><small>40 LEVELS</small></button><button class="land-card mud" data-land="Mud Land"><span>⛰️</span><b>MUD LAND</b><small>40 LEVELS</small></button><button class="land-card tile" data-land="Tile Land"><span>🔷</span><b>TILE LAND</b><small>40 LEVELS</small></button></div>
+      <div class="land-grid"><button class="land-card grass" data-land="Grass Land" data-start="1"><span>🌿</span><b>GRASS LAND</b><small>LEVELS 01–40</small></button><button class="land-card mud" data-land="Mud Land" data-start="41"><span>⛰️</span><b>MUD LAND</b><small>LEVELS 41–80</small></button><button class="land-card tile" data-land="Tile Land" data-start="81"><span>🔷</span><b>TILE LAND</b><small>LEVELS 81–120</small></button></div>
       <p id="landChoice" class="land-choice">Select a land to continue.</p><button id="enterGame" class="front-btn" disabled>START ADVENTURE →</button>
     </div>
   </section>
   <section id="rewardsScreen" class="front-screen hidden">
     <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">YOUR COLLECTION</p><h2>REWARDS</h2><p class="front-description">Complete levels to discover mystery rewards. Rewards unlock every 5 completed levels.</p><div class="reward-preview"><span>🪙</span><span>💎</span></div><p class="front-description">Mystery reward: 5 coins OR 1 pink diamond.</p></div>
   </section>
-\n  <main>
+
+  <main>
     <section class="intro">
       <div><p class="eyebrow">TWO WORLDS. ONE WAY FORWARD.</p><h1>Change the world.<br><em>Find your way.</em></h1><p class="intro-copy">Flip between Sun World and Moon World, collect the coins, and reach the portal.</p></div>
       <div class="world-key"><span><i class="sun-dot"></i> SUN WORLD</span><span><i class="moon-dot"></i> MOON WORLD</span></div>
@@ -81,10 +84,10 @@
       </div>
     </section>
     <section class="progress-section">
-      <div><p class="eyebrow">YOUR PROGRESS</p><h3>100 levels. 5 worlds.</h3></div>
+      <div><p class="eyebrow">YOUR PROGRESS</p><h3>120 levels. 3 lands.</h3></div>
       <div class="progress-track"><div id="progressFill"></div></div>
-      <p class="progress-copy"><b id="progressText">0 / 100</b> levels completed</p>
-      <div class="rank-list"><span class="bronze">01–20 <b>BRONZE</b></span><span class="silver-rank">21–40 <b>SILVER</b></span><span class="gold-rank">41–60 <b>GOLD</b></span><span class="platinum">61–80 <b>PLATINUM</b></span><span class="diamond">81–100 <b>DIAMOND</b></span></div>
+      <p class="progress-copy"><b id="progressText">0 / 120</b> levels completed</p>
+      <div class="rank-list"><span class="bronze">01–24 <b>BRONZE</b></span><span class="silver-rank">25–48 <b>SILVER</b></span><span class="gold-rank">49–72 <b>GOLD</b></span><span class="platinum">73–96 <b>PLATINUM</b></span><span class="diamond">97–120 <b>DIAMOND</b></span></div>
     </section>
   </main>
   <footer>FLIP WORLD <span>•</span> A world-changing puzzle adventure</footer>
