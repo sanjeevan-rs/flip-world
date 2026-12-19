@@ -54,7 +54,7 @@ function update(dt){
  camera=Math.max(0,Math.min(player.x-270,platforms[platforms.length-1].x+250-W));
  if(player.flipFlash>0)player.flipFlash-=step;
 }
-function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';$('levelPicker').classList.add('hidden');showOverlay(level===100?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===100?'You completed all 100 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===100?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
+function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';$('levelPicker').classList.add('hidden');showOverlay(level===100?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===100?'You completed all 100 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===100?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
 function loop(now){if(!raf)return;const dt=now-last;last=now;if(running&&!paused)update(dt);draw();raf=requestAnimationFrame(loop)}
 function draw(){
  const sun=world===0;const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,sun?'#29324f':'#171b43');bg.addColorStop(1,sun?'#101c35':'#090f2c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -80,7 +80,8 @@ window.addEventListener('keyup',e=>{keys[e.key]=false});
 window.addEventListener('blur',()=>{keys={};touch={left:false,right:false}});
 window.addEventListener('resize',resize);
 
-let chosenLand='';\nlet chosenStart=1;
+let chosenLand='';
+let chosenStart=1;
 let chosenCharacter='Alwin';
 const screens=['homeScreen','charactersScreen','adventureScreen','rewardsScreen'];
 function showFront(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));}
@@ -95,6 +96,7 @@ $('enterGame').addEventListener('click',()=>{if(!chosenLand)return;level=chosenS
 
 const introWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playOpening(){ $('logoIntro').classList.remove('hidden');$('titleIntro').classList.add('hidden');$('homeScreen').classList.add('hidden');await introWait(2000);$('logoIntro').classList.add('hidden');$('titleIntro').classList.remove('hidden');await introWait(3000);$('titleIntro').classList.add('hidden');showFront('homeScreen');}
-\nmakeLevel(1);resize();
-playOpening();$('progressFill').style.width=(completed/100*100)+'%';$('progressText').textContent=completed+' / 100';
+
+makeLevel(1);resize();
+playOpening();$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';
 })();
