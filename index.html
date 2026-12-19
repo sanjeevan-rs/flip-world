@@ -14,7 +14,32 @@
     <div class="top-stats"><span id="rankBadge" class="rank-badge">BRONZE</span><span class="level-label">LEVEL <b id="levelNumber">01</b> / 100</span></div>
     <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫</button>
   </header>
-  <main>
+
+  <section id="homeScreen" class="front-screen">
+    <div class="front-brand"><div class="ss-mark">SS</div><p class="front-kicker">PRESENTS</p><h1>FLIP <span>WORLD</span></h1><p class="front-tagline">CHANGE THE WORLD. FIND YOUR WAY.</p>
+      <div class="front-actions"><button class="front-btn" id="adventureOpen">ADVENTURE <span>→</span></button><button class="front-btn secondary" id="charactersOpen">CHARACTERS <span>✦</span></button><button class="front-btn secondary" id="rewardsOpen">REWARDS <span>◈</span></button></div>
+      <p class="front-note">TWO WORLDS. ONE WAY FORWARD.</p>
+    </div>
+  </section>
+  <section id="charactersScreen" class="front-screen hidden">
+    <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">CHOOSE YOUR HERO</p><h2>CHARACTERS</h2><p class="front-description">Pick a character for your adventure.</p>
+      <div class="hero-grid">
+        <article class="hero-card selected" data-character="Alwin"><div class="hero-art alwin-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>ALWIN</h3><p>Free character</p><button class="hero-select" data-select="Alwin">SELECTED</button></article>
+        <article class="hero-card locked" data-character="Brave"><div class="hero-art brave-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>BRAVE</h3><p>Higher jump · 150 coins</p><button class="hero-select" disabled>LOCKED</button></article>
+        <article class="hero-card locked" data-character="Crono"><div class="hero-art crono-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>CRONO</h3><p>Faster run · 400 coins / 25 diamonds</p><button class="hero-select" disabled>LOCKED</button></article>
+      </div>
+    </div>
+  </section>
+  <section id="adventureScreen" class="front-screen hidden">
+    <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">SELECT YOUR WORLD</p><h2>ADVENTURE</h2><p class="front-description">Choose a land to begin your journey.</p>
+      <div class="land-grid"><button class="land-card grass" data-land="Grass Land"><span>🌿</span><b>GRASS LAND</b><small>40 LEVELS</small></button><button class="land-card mud" data-land="Mud Land"><span>⛰️</span><b>MUD LAND</b><small>40 LEVELS</small></button><button class="land-card tile" data-land="Tile Land"><span>🔷</span><b>TILE LAND</b><small>40 LEVELS</small></button></div>
+      <p id="landChoice" class="land-choice">Select a land to continue.</p><button id="enterGame" class="front-btn" disabled>START ADVENTURE →</button>
+    </div>
+  </section>
+  <section id="rewardsScreen" class="front-screen hidden">
+    <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">YOUR COLLECTION</p><h2>REWARDS</h2><p class="front-description">Complete levels to discover mystery rewards. Rewards unlock every 5 completed levels.</p><div class="reward-preview"><span>🪙</span><span>💎</span></div><p class="front-description">Mystery reward: 5 coins OR 1 pink diamond.</p></div>
+  </section>
+\n  <main>
     <section class="intro">
       <div><p class="eyebrow">TWO WORLDS. ONE WAY FORWARD.</p><h1>Change the world.<br><em>Find your way.</em></h1><p class="intro-copy">Flip between Sun World and Moon World, collect the coins, and reach the portal.</p></div>
       <div class="world-key"><span><i class="sun-dot"></i> SUN WORLD</span><span><i class="moon-dot"></i> MOON WORLD</span></div>
