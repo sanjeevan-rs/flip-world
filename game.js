@@ -26,7 +26,7 @@ function makeLevel(n){
  coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:false,kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world}));
  player={x:55,y:baseY-43,vx:0,vy:0,w:27,h:36,onGround:false,flipFlash:0};
  camera=0;world=0;won=false;
- $('coinCount').textContent='0';$('levelNumber').textContent=String(n).padStart(2,'0');$('levelLabelTotal')?.textContent;
+ $('coinCount').textContent='0';$('levelNumber').textContent=String(n).padStart(2,'0');
  $('rankBadge').textContent=rankNames[rankOf(n)];$('rankBadge').style.borderColor=rankColor[rankOf(n)];$('rankBadge').style.color=rankColor[rankOf(n)];
  $('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';
  updateWorldLabel();
@@ -54,7 +54,7 @@ function update(dt){
  camera=Math.max(0,Math.min(player.x-270,platforms[platforms.length-1].x+250-W));
  if(player.flipFlash>0)player.flipFlash-=step;
 }
-function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';$('levelPicker').classList.add('hidden');showOverlay(level===100?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===100?'You completed all 100 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===100?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
+function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';$('levelPicker').classList.add('hidden');showOverlay(level===120?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===120?'You completed all 120 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===120?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
 function loop(now){if(!raf)return;const dt=now-last;last=now;if(running&&!paused)update(dt);draw();raf=requestAnimationFrame(loop)}
 function draw(){
  const sun=world===0;const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,sun?'#29324f':'#171b43');bg.addColorStop(1,sun?'#101c35':'#090f2c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
