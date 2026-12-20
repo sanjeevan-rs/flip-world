@@ -13,6 +13,7 @@ const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
 const rand=(n)=>Math.abs(Math.sin(n*127.1+level*311.7)*43758.5453)%1;
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function makeLevel(n){
+ landTheme=n<=40?'grass':n<=80?'mud':'tile';
  const difficulty=Math.floor((n-1)/10),count=5+Math.min(5,difficulty),gap=Math.max(112,148-difficulty*4),baseY=405;
  platforms=[{x:0,y:baseY,w:190,h:22,world:2,moving:false},{x:0,y:0,w:0,h:0,world:2}];
  for(let i=1;i<=count;i++){
@@ -61,11 +62,31 @@ function update(dt){
 function win(){if(won)return;won=true;running=false;completed=Math.max(completed,level);localStorage.setItem('flipWorldCompleted',String(completed));unlocked=Math.min(MAX,completed+1);$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';$('levelPicker').classList.add('hidden');renderRewards();showOverlay(level===120?'WORLD MASTER!':'LEVEL COMPLETE!', 'PORTAL REACHED',level===120?'You completed all 120 levels. Amazing work!':'All coins collected. Ready for the next challenge?',level===120?'PLAY AGAIN':'NEXT LEVEL');if(soundOn)beep(900,.2)}
 function loop(now){if(!raf)return;const dt=now-last;last=now;if(running&&!paused)update(dt);draw();raf=requestAnimationFrame(loop)}
 function draw(){
- const sun=world===0;const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,sun?'#29324f':'#171b43');bg.addColorStop(1,sun?'#101c35':'#090f2c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ const sun=world===0;
+ const palette=landTheme==='grass'?(sun?['#a8d77a','#4e9a65']:['#455d7c','#1c3150']):landTheme==='mud'?(sun?['#b58a59','#6f4938']:['#4b3c51','#211d35']):(sun?['#85c4df','#397ba0']:['#4a4c7e','#20223f']);
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,palette[0]);bg.addColorStop(1,palette[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.save();for(let i=0;i<65;i++){const x=((i*137-camera*.18)%W+W)%W,y=(i*71)%300;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillStyle=sun?'#ffe4a2':'#d6d2ff';ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
  ctx.fillStyle=sun?'#ffd36b':'#aaa0ff';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(sun?760:130,90,55,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.translate(-camera,0);
- for(const p of platforms){if(p.gone||!active(p))continue;ctx.fillStyle=p.world===2?'#7185aa':sun?'#f3bd59':'#a394ff';ctx.shadowColor=p.world===2?'#c8d8ff':sun?'#ffe08a':'#c6baff';ctx.shadowBlur=16;roundRect(p.x,p.y,p.w,p.h,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=p.world===2?'#d8e5ff':'#fff0';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#ffffff80';ctx.fillRect(p.x+8,p.y+3,p.w-16,4);if(p.moving){ctx.strokeStyle='#fff8';ctx.setLineDash([4,5]);ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10);ctx.setLineDash([])}}
+ if(landTheme==='grass'){
+   ctx.fillStyle=sun?'#3f8e50':'#263d59';ctx.fillRect(camera,H-42,W,42);
+   for(let x=camera-20;x<camera+W+30;x+=26){ctx.strokeStyle=sun?'#a7df78':'#6f8eb2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,H-42);ctx.lineTo(x-5,H-51);ctx.moveTo(x,H-42);ctx.lineTo(x+5,H-50);ctx.stroke()}
+ }else if(landTheme==='mud'){
+   ctx.fillStyle=sun?'#6b4937':'#342d43';ctx.fillRect(camera,H-42,W,42);
+   for(let x=camera+12;x<camera+W;x+=70){ctx.fillStyle=sun?'#a67b50':'#62506c';ctx.beginPath();ctx.ellipse(x,H-23,18,5,0,0,Math.PI*2);ctx.fill()}
+ }else{
+   ctx.fillStyle=sun?'#477f9d':'#34375f';ctx.fillRect(camera,H-42,W,42);
+   for(let x=camera;x<camera+W;x+=34){ctx.strokeStyle='#d9f0ff55';ctx.lineWidth=1;ctx.strokeRect(x,H-42,34,21);ctx.strokeRect(x+17,H-21,34,21)}
+ }
+ for(const p of platforms){
+   if(p.gone||!active(p))continue;
+   const base=p.world===2?(sun?'#9db5c9':'#7680a8'):landTheme==='grass'?(sun?'#4c9b51':'#536f9a'):landTheme==='mud'?(sun?'#8c5c3b':'#66516f'):(sun?'#4385a7':'#66649d');
+   ctx.fillStyle=base;ctx.shadowColor=p.world===2?'#c8d8ff':sun?'#ffe08a':'#c6baff';ctx.shadowBlur=10;roundRect(p.x,p.y,p.w,p.h,landTheme==='tile'?3:7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=p.world===2?'#d8e5ff':'#ffffff55';ctx.lineWidth=1.5;ctx.stroke();
+   if(landTheme==='grass'){ctx.fillStyle='#9bd66b';ctx.fillRect(p.x+3,p.y,p.w-6,4);for(let gx=p.x+10;gx<p.x+p.w-5;gx+=18){ctx.strokeStyle='#c5ef8a';ctx.beginPath();ctx.moveTo(gx,p.y+2);ctx.lineTo(gx-3,p.y-4);ctx.stroke()}}
+   else if(landTheme==='mud'){ctx.fillStyle='#c19a6d';ctx.fillRect(p.x+6,p.y+3,p.w-12,3);ctx.fillStyle='#573c31';ctx.fillRect(p.x+10,p.y+p.h-4,p.w-20,3)}
+   else{ctx.strokeStyle='#d7efff99';ctx.lineWidth=1;for(let tx=p.x+20;tx<p.x+p.w;tx+=28){ctx.beginPath();ctx.moveTo(tx,p.y+2);ctx.lineTo(tx,p.y+p.h-2);ctx.stroke()}ctx.beginPath();ctx.moveTo(p.x+2,p.y+8);ctx.lineTo(p.x+p.w-2,p.y+8);ctx.stroke()}
+   if(p.moving){ctx.strokeStyle='#fff8';ctx.setLineDash([4,5]);ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10);ctx.setLineDash([])}
+ }
  for(const c of coins){if(c.got||c.world!==world)continue;ctx.save();ctx.translate(c.x,c.y);ctx.shadowColor=c.kind==='gold'?'#ffd36b':'#e2eaff';ctx.shadowBlur=16;ctx.fillStyle=c.kind==='gold'?'#ffc94f':'#dce5f5';ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=c.kind==='gold'?'#fff0ad':'#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
  const all=coins.every(c=>c.got);ctx.save();ctx.translate(portal.x,portal.y);ctx.strokeStyle=all?'#80f2d0':'#697594';ctx.lineWidth=5;ctx.shadowColor=all?'#80f2d0':'#697594';ctx.shadowBlur=all?24:5;ctx.beginPath();ctx.ellipse(0,0,20,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=all?'#80f2d022':'#69759418';ctx.fill();ctx.restore();
  ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);if(player.flipFlash>0){ctx.strokeStyle='#fff';ctx.globalAlpha=player.flipFlash/15;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.stroke()}ctx.shadowColor=sun?'#ffd36b':'#b7aaff';ctx.shadowBlur=18;ctx.fillStyle='#ffffff';roundRect(-player.w/2,-player.h/2,player.w,player.h,9);ctx.fill();ctx.strokeStyle='#9fe8ff';ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#26314d';ctx.fillRect(-7,-6,4,4);ctx.fillRect(4,-6,4,4);ctx.fillStyle=sun?'#ffc85b':'#a99aff';ctx.fillRect(-6,7,12,3);ctx.restore();
