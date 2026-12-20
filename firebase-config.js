@@ -4,5 +4,5 @@ export const firebaseConfig = {
   apiKey: "AIzaSyB_872FUWNyw_uuZW_MHOksp_U_APe-vT8",
   authDomain: "flip-world-9c0cc.firebaseapp.com",
   projectId: "flip-world-9c0cc",
-  appId: "PASTE_FIREBASE_WEB_APP_ID_HERE"
+  appId: "1:268131635569:web:a5ba24276b6cf0132de6d0"
 };
