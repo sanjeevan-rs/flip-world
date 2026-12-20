@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -63,6 +63,17 @@ async function signIn() {
     const result = await signInWithPopup(auth, new GoogleAuthProvider());
     if (result?.user) message("Google sign-in successful. Loading your player profile...");
   } catch(e) {
+    if (e.code === "auth/popup-blocked") {
+      try {
+        message("Popup blocked. Switching to Google sign-in in this tab...");
+        await signInWithRedirect(auth, new GoogleAuthProvider());
+        return;
+      } catch (redirectError) {
+        message("Google sign-in redirect: " + (redirectError.message || redirectError.code || "Please try again."), true);
+        button.disabled=false;
+        return;
+      }
+    }
     const friendly =
       e.code==="auth/unauthorized-domain" ? "This website address is not authorized in Firebase Authentication."
       : e.code==="auth/operation-not-allowed" ? "Google sign-in is not enabled in Firebase Authentication."
@@ -123,7 +134,9 @@ if (configReady) {
   const app=initializeApp(firebaseConfig);
   auth=getAuth(app);
   setPersistence(auth,browserLocalPersistence)
-    .then(()=>{
+    .then(async()=>{
+      try { await getRedirectResult(auth); }
+      catch(e) { message("Google sign-in: " + (e.message || e.code || "Please try again."), true); }
       onAuthStateChanged(auth,user=>{
         if(user) {
           $("googleLoginBtn").disabled=true;
