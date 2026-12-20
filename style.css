@@ -78,3 +78,5 @@
 .login-panel .google-login{min-height:54px}
 .login-panel .auth-message{margin-top:14px}
 .home-account-side .account-bar{width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+
+.home-greeting{margin:7px 0 0;color:#ffdc91;font:800 13px "DM Mono",monospace;letter-spacing:2.2px;text-align:center;text-shadow:0 0 18px #ffd36b35}
