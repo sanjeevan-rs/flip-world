@@ -49,8 +49,8 @@
     <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">CHOOSE YOUR HERO</p><h2>CHARACTERS</h2><p class="front-description">Pick a character for your adventure.</p>
       <div class="hero-grid">
         <article class="hero-card selected" data-character="Alwin"><div class="hero-art alwin-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>ALWIN</h3><p>Free character</p><button class="hero-select" data-select="Alwin">SELECTED</button></article>
-        <article class="hero-card locked" data-character="Brave"><div class="hero-art brave-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>BRAVE</h3><p>Higher jump · 300 coins</p><button class="hero-select" data-select="Brave">UNLOCK · 300 COINS</button></article>
-        <article class="hero-card locked" data-character="Crono"><div class="hero-art crono-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>CRONO</h3><p>Faster run · 550 coins OR 25 diamonds</p><button class="hero-select" data-select="Crono">UNLOCK · 550 COINS / 25 DIAMONDS</button></article>
+        <article class="hero-card locked" data-character="Brave"><div class="hero-art brave-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>BRAVE</h3><p>Higher jump · 5 coins</p><button class="hero-select" data-select="Brave">UNLOCK · 5 COINS</button></article>
+        <article class="hero-card locked" data-character="Crono"><div class="hero-art crono-art"><span class="hero-hair"></span><span class="hero-face"></span><span class="hero-shirt"></span><span class="hero-pants"></span></div><h3>CRONO</h3><p>Faster run · 1200 coins OR 50 diamonds</p><button class="hero-select" data-select="Crono">UNLOCK · 1200 COINS / 50 DIAMONDS</button></article>
       </div>
     </div>
   </section>
@@ -61,7 +61,7 @@
     </div>
   </section>
   <section id="rewardsScreen" class="front-screen hidden">
-    <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">YOUR COLLECTION</p><h2>REWARDS</h2><p class="front-description">Complete levels to discover mystery rewards. Rewards unlock every 5 completed levels.</p><div id="rewardList" class="reward-list"></div><p id="claimNotice" class="claim-notice" aria-live="polite"></p><p class="front-description">Every collected game coin adds 10 coins. Every 5 completed levels unlocks one mystery reward.</p></div>
+    <div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">YOUR COLLECTION</p><h2>REWARDS</h2><p class="front-description">Complete levels to discover mystery rewards. Rewards unlock every 5 completed levels.</p><div id="rewardList" class="reward-list"></div><p id="claimNotice" class="claim-notice" aria-live="polite"></p><p class="front-description">Silver coins add 5 coins; gold coins add 10 coins. Each level randomly contains up to 3 silver coins and up to 2 gold coins. Every 5 completed levels unlocks one mystery reward.</p></div>
   </section>
 
 
@@ -77,7 +77,7 @@
     <section class="game-card">
       <div class="game-toolbar">
         <div class="objective"><span class="objective-icon">◎</span><span id="objectiveText">Collect all 3 coins and find the portal</span></div>
-        <div class="coin-counter"><span class="coin silver"></span><b id="coinCount">0</b><small>/ 3</small></div>
+        <div class="coin-counter"><span class="coin silver"></span><b id="coinCount">0</b><small>/ <span id="coinTotal">3</span></small></div>
       </div>
       <div class="canvas-wrap">
         <button id="gameBackBtn" class="game-back-btn" type="button">← BACK</button>
