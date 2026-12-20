@@ -14,7 +14,7 @@ const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
 const rand=(n)=>Math.abs(Math.sin(n*127.1+level*311.7)*43758.5453)%1;
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function makeLevel(n){
- landTheme=n<=40?'grass':n<=80?'mud':'tile';
+ landTheme=n<=40?'mud':n<=80?'grass':'tile';
  const difficulty=Math.floor((n-1)/10),count=5+Math.min(5,difficulty),gap=Math.max(112,148-difficulty*4),baseY=405;
  platforms=[{x:0,y:baseY,w:190,h:22,world:2,moving:false},{x:0,y:0,w:0,h:0,world:2}];
  for(let i=1;i<=count;i++){
@@ -130,17 +130,17 @@ function refreshHeroes(){
  document.querySelectorAll('.hero-card').forEach(card=>{
   const name=card.dataset.character,btn=card.querySelector('[data-select]'),isOwned=owned.includes(name);
   card.classList.toggle('locked',!isOwned);card.classList.toggle('selected',name===chosenCharacter);
-  if(btn){btn.disabled=false;btn.textContent=isOwned?(name===chosenCharacter?'SELECTED':'SELECT'):name==='Brave'?'UNLOCK · 5 COINS':'UNLOCK · 1200 COINS / 50 DIAMONDS';}
+  if(btn){btn.disabled=false;btn.textContent=isOwned?(name===chosenCharacter?'SELECTED':'SELECT'):name==='Brave'?'UNLOCK · 550 COINS':'UNLOCK · 1200 COINS / 50 DIAMONDS';}
  });
 }
 document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{
  const name=b.dataset.select,owned=ownedHeroes();
  if(!owned.includes(name)){
   let paid=false;
-  if(name==='Brave'&&walletCoins>=5){walletCoins-=5;paid=true;}
+  if(name==='Brave'&&walletCoins>=550){walletCoins-=550;paid=true;}
   if(name==='Crono'&&walletCoins>=1200){walletCoins-=1200;paid=true;}
   else if(name==='Crono'&&walletDiamonds>=50){walletDiamonds-=50;paid=true;}
-  if(!paid){messageCharacter(name==='Brave'?'You need 5 coins to unlock Brave.':'You need 1200 coins or 50 diamonds to unlock Crono.');return;}
+  if(!paid){messageCharacter(name==='Brave'?'You need 550 coins to unlock Brave.':'You need 1200 coins or 50 diamonds to unlock Crono.');return;}
   owned.push(name);localStorage.setItem('flipWorldOwnedCharacters',JSON.stringify(owned));
   localStorage.setItem('flipWorldCoins',String(walletCoins));localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));updateWallet();
  }
