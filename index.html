@@ -21,7 +21,7 @@
     <div class="wallet-strip"><div class="wallet-chip"><span>🪙</span><b id="walletCoins">0</b><small>COINS</small></div><div class="wallet-chip diamond-chip"><span>💎</span><b id="walletDiamonds">0</b><small>DIAMONDS</small></div></div><div class="front-brand"><p class="front-kicker">MAIN MENU</p>
     <div class="account-bar" id="accountBar">
       <div id="signedOutPanel"><p class="account-caption">SAVE YOUR ADVENTURE ONLINE</p><button id="googleLoginBtn" class="google-login"><span class="google-g">G</span> CONTINUE WITH GOOGLE</button><p id="authMessage" class="auth-message">Sign in to save your progress across devices.</p></div>
-      <div id="signedInPanel" class="hidden"><div class="signed-user"><span class="user-avatar" id="userAvatar">P</span><div><b id="signedUsername">PLAYER</b><small id="signedEmail"></small></div><button id="signOutBtn" class="signout-btn">SIGN OUT</button></div><button id="adminOpen" class="admin-open hidden">ADMIN DASHBOARD</button></div>
+      <div id="signedInPanel" class="hidden"><div class="signed-user"><span class="user-avatar" id="userAvatar">P</span><div class="signed-identity"><b>Hello, <span id="signedUsername">PLAYER</span></b><small id="signedEmail"></small></div><button id="editUsernameBtn" class="edit-username-btn" type="button" aria-label="Change username" title="Change username">✎</button><button id="signOutBtn" class="signout-btn">SIGN OUT</button></div><button id="adminOpen" class="admin-open hidden">ADMIN DASHBOARD</button></div>
     </div><h1>FLIP <span>WORLD</span></h1><p class="front-tagline">CHANGE THE WORLD. FIND YOUR WAY.</p>
       <div class="front-actions"><button class="front-btn" id="charactersOpen">CHARACTERS <span>♟</span></button><button class="front-btn secondary" id="adventureOpen">ADVENTURE <span>→</span></button><button class="front-btn secondary" id="rewardsOpen">REWARDS <span>◈</span><i id="rewardDot" class="reward-dot hidden"></i></button></div>
       <p class="front-note">TWO WORLDS. ONE WAY FORWARD.</p>
@@ -48,7 +48,7 @@
 
 
   <div id="usernameModal" class="modal-backdrop hidden">
-    <div class="modal-panel"><p class="eyebrow">CREATE YOUR PLAYER ID</p><h2>CHOOSE A USERNAME</h2><p>Your username must be unique. You can use 3–16 letters, numbers or underscores.</p><input id="usernameInput" class="username-input" maxlength="16" autocomplete="username" placeholder="Enter username"><p id="usernameError" class="auth-message"></p><button id="saveUsernameBtn" class="google-login">CONFIRM USERNAME</button></div>
+    <div class="modal-panel"><p class="eyebrow">YOUR PLAYER ID</p><h2 id="usernameModalTitle">CHOOSE A USERNAME</h2><p>Your username must be unique. You can use 3–16 letters, numbers or underscores.</p><input id="usernameInput" class="username-input" maxlength="16" autocomplete="username" placeholder="Enter username"><p id="usernameError" class="auth-message"></p><button id="saveUsernameBtn" class="google-login">CONFIRM USERNAME</button></div>
   </div>
   <section id="adminScreen" class="front-screen hidden"><div class="front-page"><button class="back-btn" data-back="homeScreen">← EXIT</button><p class="eyebrow">PRIVATE OWNER AREA</p><h2>PLAYER DASHBOARD</h2><p class="front-description">Registered accounts and saved progress.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>PLAYER</th><th>EMAIL</th><th>LEVELS</th><th>COINS</th><th>DIAMONDS</th></tr></thead><tbody id="adminPlayersBody"></tbody></table></div><p id="adminMessage" class="auth-message"></p></div></section>
   <main>
