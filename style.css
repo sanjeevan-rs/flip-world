@@ -40,3 +40,5 @@
 @media(max-width:650px){.account-bar{margin-top:78px}.signed-user{flex-wrap:wrap}.signout-btn{margin-left:auto}}
 
 .game-back-btn{position:absolute;z-index:5;top:14px;right:14px;border:1px solid #ffffff55;background:#0b1022d9;color:#fff;border-radius:8px;padding:9px 13px;font:11px "DM Mono",monospace;letter-spacing:1px;cursor:pointer;backdrop-filter:blur(6px)}.game-back-btn:hover{border-color:#ffd36b;color:#ffd36b}
+
+.signed-identity{min-width:0;flex:1}.signed-identity b{font-size:13px;letter-spacing:.3px}.signed-identity b span{color:#ffdb8c}.edit-username-btn{width:32px;height:32px;flex:0 0 32px;border:1px solid #63749a;border-radius:8px;background:#1a2a4a;color:#ffdc91;font-size:18px;cursor:pointer}.edit-username-btn:hover{border-color:#ffd36b;background:#26385e}
