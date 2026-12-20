@@ -3,7 +3,10 @@
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
 const W=900,H=520,MAX=120,GRAVITY=.52;
 let level=1,world=0,running=false,paused=false,won=false,coins=[],platforms=[],player={},portal={},camera=0,keys={},touch={left:false,right:false},last=0,raf=0,soundOn=true,landTheme='grass';
-let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Math.max(1,Math.min(120,completed+1));\nlet walletCoins=Number(localStorage.getItem('flipWorldCoins')||0),walletDiamonds=Number(localStorage.getItem('flipWorldDiamonds')||0);\nlet claimedMilestones=JSON.parse(localStorage.getItem('flipWorldClaimedRewards')||'[]');\nlet coinLedger=JSON.parse(localStorage.getItem('flipWorldCoinLedger')||'{}');
+let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Math.max(1,Math.min(120,completed+1));
+let walletCoins=Number(localStorage.getItem('flipWorldCoins')||0),walletDiamonds=Number(localStorage.getItem('flipWorldDiamonds')||0);
+let claimedMilestones=JSON.parse(localStorage.getItem('flipWorldClaimedRewards')||'[]');
+let coinLedger=JSON.parse(localStorage.getItem('flipWorldCoinLedger')||'{}');
 const rankNames=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'];
 const rankOf=n=>Math.min(4,Math.floor((n-1)/24));
 const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
@@ -23,7 +26,8 @@ function makeLevel(n){
  platforms.push({x:endX,y:baseY-30,w:190,h:22,world:2,moving:false});
  portal={x:endX+125,y:baseY-93};
  const coinPlatforms=[platforms[2],platforms[Math.min(4,platforms.length-2)],platforms[platforms.length-2]];
- const alreadyCollected=coinLedger[String(n)]||[];\n coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:alreadyCollected.includes(i),kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world,index:i}));
+ const alreadyCollected=coinLedger[String(n)]||[];
+ coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:alreadyCollected.includes(i),kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world,index:i}));
  player={x:55,y:baseY-43,vx:0,vy:0,w:27,h:36,onGround:false,flipFlash:0};
  camera=0;world=0;won=false;
  $('coinCount').textContent=String(coins.filter(c=>c.got).length);$('levelNumber').textContent=String(n).padStart(2,'0');
@@ -94,7 +98,9 @@ document.querySelectorAll('[data-land]').forEach(b=>b.addEventListener('click',(
 $('enterGame').addEventListener('click',()=>{if(!chosenLand)return;level=chosenStart;showFront('homeScreen');$('homeScreen').classList.add('hidden');showOverlay('FLIP WORLD','WELCOME TO '+chosenLand.toUpperCase(),'Selected hero: '+chosenCharacter+'. Collect all coins and reach the portal.','START GAME');});
 
 
-function updateWallet(){if($('walletCoins'))$('walletCoins').textContent=String(walletCoins);if($('walletDiamonds'))$('walletDiamonds').textContent=String(walletDiamonds);}\nfunction renderRewards(){const list=$('rewardList');if(!list)return;const earned=Math.floor(completed/5);const available=[];for(let m=5;m<=earned*5;m+=5)if(!claimedMilestones.includes(m))available.push(m);$('rewardDot').classList.toggle('hidden',available.length===0);list.innerHTML='';if(earned===0){list.innerHTML='<div class="reward-empty">Complete 5 levels to unlock your first mystery reward.</div>';return;}for(let m=5;m<=earned*5;m+=5){const claimed=claimedMilestones.includes(m);const row=document.createElement('div');row.className='reward-row';row.innerHTML='<span class="reward-icon">'+(claimed?'🎁':'🎁')+'</span><div class="reward-info"><b>LEVEL '+m+' MILESTONE</b><small>'+(claimed?'REWARD CLAIMED':'MYSTERY REWARD READY')+'</small></div><button '+(claimed?'disabled':'')+' data-claim="'+m+'">'+(claimed?'CLAIMED':'CLAIM')+'</button>';list.appendChild(row);}list.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>{const milestone=Number(b.dataset.claim);if(claimedMilestones.includes(milestone))return;const prize=Math.random()<.5?'coins':'diamond';if(prize==='coins'){walletCoins+=5;localStorage.setItem('flipWorldCoins',String(walletCoins));}else{walletDiamonds+=1;localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));}claimedMilestones.push(milestone);localStorage.setItem('flipWorldClaimedRewards',JSON.stringify(claimedMilestones));updateWallet();renderRewards();const msg=prize==='coins'?'+5 COINS ADDED!':'+1 PINK DIAMOND ADDED!';$('landChoice').textContent=msg;}));}\nconst introWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function updateWallet(){if($('walletCoins'))$('walletCoins').textContent=String(walletCoins);if($('walletDiamonds'))$('walletDiamonds').textContent=String(walletDiamonds);}
+function renderRewards(){const list=$('rewardList');if(!list)return;const earned=Math.floor(completed/5);const available=[];for(let m=5;m<=earned*5;m+=5)if(!claimedMilestones.includes(m))available.push(m);$('rewardDot').classList.toggle('hidden',available.length===0);list.innerHTML='';if(earned===0){list.innerHTML='<div class="reward-empty">Complete 5 levels to unlock your first mystery reward.</div>';return;}for(let m=5;m<=earned*5;m+=5){const claimed=claimedMilestones.includes(m);const row=document.createElement('div');row.className='reward-row';row.innerHTML='<span class="reward-icon">'+(claimed?'🎁':'🎁')+'</span><div class="reward-info"><b>LEVEL '+m+' MILESTONE</b><small>'+(claimed?'REWARD CLAIMED':'MYSTERY REWARD READY')+'</small></div><button '+(claimed?'disabled':'')+' data-claim="'+m+'">'+(claimed?'CLAIMED':'CLAIM')+'</button>';list.appendChild(row);}list.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>{const milestone=Number(b.dataset.claim);if(claimedMilestones.includes(milestone))return;const prize=Math.random()<.5?'coins':'diamond';if(prize==='coins'){walletCoins+=5;localStorage.setItem('flipWorldCoins',String(walletCoins));}else{walletDiamonds+=1;localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));}claimedMilestones.push(milestone);localStorage.setItem('flipWorldClaimedRewards',JSON.stringify(claimedMilestones));updateWallet();renderRewards();const msg=prize==='coins'?'+5 COINS ADDED!':'+1 PINK DIAMOND ADDED!';$('landChoice').textContent=msg;}));}
+const introWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playOpening(){ $('logoIntro').classList.remove('hidden');$('titleIntro').classList.add('hidden');$('homeScreen').classList.add('hidden');await introWait(2000);$('logoIntro').classList.add('hidden');$('titleIntro').classList.remove('hidden');await introWait(3000);$('titleIntro').classList.add('hidden');showFront('homeScreen');}
 
 makeLevel(1);resize();
