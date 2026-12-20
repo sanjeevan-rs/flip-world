@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -31,8 +31,23 @@ function askUsername() {
 async function signIn() {
   if (!configReady) { message("Firebase setup is not finished. Add the Firebase web API key and App ID to firebase-config.js.",true); return; }
   $("googleLoginBtn").disabled=true; message("Opening Google sign-in...");
-  try { await signInWithPopup(auth,new GoogleAuthProvider()); }
-  catch(e) { message(e.code==="auth/popup-closed-by-user"?"Sign-in was cancelled.":e.message,true); $("googleLoginBtn").disabled=false; }
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(auth,provider);
+  } catch(e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+      message("Popup blocked. Continuing with Google sign-in in this tab...");
+      try {
+        await signInWithRedirect(auth,provider);
+        return;
+      } catch(redirectError) {
+        message("Google redirect sign-in failed: " + (redirectError.message || redirectError.code),true);
+      }
+    } else {
+      message(e.code==="auth/popup-closed-by-user"?"Sign-in was cancelled.":e.message,true);
+    }
+    $("googleLoginBtn").disabled=false;
+  }
 }
 async function signedIn(user) {
   currentUser=user;
