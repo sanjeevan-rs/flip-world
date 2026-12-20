@@ -67,3 +67,14 @@
  .home-main-side h1{font-size:42px}
  .home-main-side .front-tagline{margin-bottom:18px}
 }
+
+
+/* First-time and returning-player entry screen */
+.login-panel{width:min(100%,520px);text-align:center;padding:clamp(26px,6vw,52px);border:1px solid #53658f;border-radius:22px;background:linear-gradient(145deg,#111c37f5,#1a2a50f5);box-shadow:0 28px 90px #0008}
+.login-panel h1{font-size:clamp(42px,9vw,70px);letter-spacing:4px;margin:10px 0;color:#fff}
+.login-panel h1 span{color:#ffd36b}
+.login-panel .front-tagline{margin:0 0 32px;line-height:1.7}
+.login-caption{font:11px 'DM Mono',monospace;letter-spacing:2px;color:#b8c5e2;margin:0 0 12px}
+.login-panel .google-login{min-height:54px}
+.login-panel .auth-message{margin-top:14px}
+.home-account-side .account-bar{width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
