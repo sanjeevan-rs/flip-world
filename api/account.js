@@ -12,7 +12,7 @@ function getAdmin() {
   }
   return admin;
 }
-const OWNER_EMAIL = "sanjeevan1696@gmail.com";
+const OWNER_EMAIL = "sanjeevansanjeevan1696@gmail.com";
 
 async function verify(req) {
   const a = getAdmin();
