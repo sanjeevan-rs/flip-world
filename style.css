@@ -13,7 +13,7 @@
 .wallet-strip{position:absolute;top:22px;right:24px;display:flex;gap:10px;z-index:2}
 .wallet-chip{display:flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #5b6689;border-radius:12px;background:#101a34eF;box-shadow:0 8px 26px #0004;font:12px 'DM Mono',monospace;color:#fff}
 .wallet-chip>span{font-size:19px}.wallet-chip b{font-size:15px;color:#ffdb8c}.wallet-chip small{font-size:9px;color:#aeb9d8;letter-spacing:1px}
-.diamond-chip b{color:#e5baff}.reward-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5f89;margin-left:8px;box-shadow:0 0 10px #ff5f89}
+.diamond-chip b{color:#e5baff}.reward-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ca8ff;margin-left:8px;box-shadow:0 0 10px #4ca8ff}
 .reward-dot.hidden{display:none}
 .reward-list{display:grid;gap:10px;margin:24px auto;max-width:620px}
 .reward-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #45557c;border-radius:12px;background:#111c38}
@@ -26,3 +26,5 @@
 .land-card.mud{background:linear-gradient(145deg,#563c2c,#30283a 75%)}
 .land-card.tile{background:linear-gradient(145deg,#284d72,#1b2946 75%)}
 @media(max-width:650px){.wallet-strip{top:10px;right:10px;gap:5px}.wallet-chip{padding:7px 8px;gap:4px}.wallet-chip small{font-size:8px}.wallet-chip>span{font-size:15px}.wallet-chip b{font-size:12px}.front-brand{padding-top:75px}.original-ss-logo{width:100vw;max-height:100dvh;object-fit:contain}}
+
+.diamond-chip>span{filter:hue-rotate(85deg) saturate(1.35)}.claim-notice{min-height:20px;text-align:center;color:#9bd7ff;font-weight:800;letter-spacing:1px;font-size:12px}
