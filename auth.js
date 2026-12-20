@@ -22,6 +22,7 @@ function showSignedIn(data) {
   $("signedEmail").textContent=currentUser.email||"";
   $("userAvatar").textContent=(profile?.username||currentUser.displayName||"P").slice(0,1).toUpperCase();
   $("adminOpen").classList.toggle("hidden",!isAdmin);
+  $("adminScreen").classList.toggle("hidden",!isAdmin);
   window.dispatchEvent(new CustomEvent("flipworld:profile",{detail:{profile,isAdmin}}));
 }
 function askUsername() {
@@ -84,11 +85,11 @@ $("googleLoginBtn").addEventListener("click",signIn);
 $("saveUsernameBtn").addEventListener("click",submitUsername);
 $("usernameInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitUsername();});
 $("signOutBtn").addEventListener("click",signOutPlayer);
-$("adminOpen").addEventListener("click",async()=>{document.querySelectorAll(".front-screen").forEach(x=>x.classList.add("hidden"));$("adminScreen").classList.remove("hidden");$("adminMessage").textContent="Loading players...";try{const data=await api("adminPlayers");$("adminPlayersBody").innerHTML="";for(const p of data.players){const tr=document.createElement("tr");for(const v of [p.username,p.email,p.completedLevels,p.walletCoins,p.walletDiamonds]){const td=document.createElement("td");td.textContent=String(v);tr.appendChild(td);} $("adminPlayersBody").appendChild(tr);} $("adminMessage").textContent=data.players.length+" registered players.";}catch(e){$("adminMessage").textContent=e.message;}});
+$("adminOpen").addEventListener("click",async()=>{if(!isAdmin){message("Admin access is restricted to the owner account.",true);return;}document.querySelectorAll(".front-screen").forEach(x=>x.classList.add("hidden"));$("adminScreen").classList.remove("hidden");$("adminMessage").textContent="Loading players...";try{const data=await api("adminPlayers");$("adminPlayersBody").innerHTML="";for(const p of data.players){const tr=document.createElement("tr");for(const v of [p.username,p.email,p.completedLevels,p.walletCoins,p.walletDiamonds]){const td=document.createElement("td");td.textContent=String(v);tr.appendChild(td);} $("adminPlayersBody").appendChild(tr);} $("adminMessage").textContent=data.players.length+" registered players.";}catch(e){$("adminMessage").textContent=e.message;}});
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.back==="homeScreen")$("adminScreen").classList.add("hidden");}));
 const adventureButton=$("adventureOpen");
 adventureButton.addEventListener("click",e=>{if(!currentUser||!profile?.username){e.stopImmediatePropagation();message("Sign in with Google and create a username before playing.",true);$("googleLoginBtn").scrollIntoView({behavior:"smooth",block:"center"});}},true);
 if (configReady) {
   const app=initializeApp(firebaseConfig);auth=getAuth(app);
-  onAuthStateChanged(auth,user=>{if(user)signedIn(user);else{currentUser=null;profile=null;isAdmin=false;$("signedInPanel").classList.add("hidden");$("signedOutPanel").classList.remove("hidden");}});
+  onAuthStateChanged(auth,user=>{if(user)signedIn(user);else{currentUser=null;profile=null;isAdmin=false;$("adminScreen").classList.add("hidden");$("adminOpen").classList.add("hidden");$("signedInPanel").classList.add("hidden");$("signedOutPanel").classList.remove("hidden");}});
 } else message("Add your Firebase Web API key and App ID to firebase-config.js to activate Google sign-in.",true);
