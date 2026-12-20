@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -58,17 +58,23 @@ async function signIn() {
   if (!configReady || !auth) { message("Google sign-in is not ready. Please check the Firebase web app settings.",true); return; }
   const button=$("googleLoginBtn");
   button.disabled=true;
-  message("Redirecting securely to Google...");
+  message("Opening Google sign-in...");
   try {
-    sessionStorage.setItem("flipWorldSkipIntroAfterGoogle","1");
-    await signInWithRedirect(auth,new GoogleAuthProvider());
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    if (result?.user) message("Google sign-in successful. Loading your player profile...");
   } catch(e) {
-    sessionStorage.removeItem("flipWorldSkipIntroAfterGoogle");
+    const friendly =
+      e.code==="auth/unauthorized-domain" ? "This website address is not authorized in Firebase Authentication."
+      : e.code==="auth/operation-not-allowed" ? "Google sign-in is not enabled in Firebase Authentication."
+      : e.code==="auth/popup-blocked" ? "The browser blocked the Google sign-in window. Allow pop-ups for this website and try again."
+      : e.code==="auth/popup-closed-by-user" ? "Google sign-in was closed before it finished. Tap Continue with Google to try again."
+      : e.code==="auth/cancelled-popup-request" ? "A Google sign-in window is already opening."
+      : (e.message||e.code||"Please try again.");
+    message("Google sign-in: "+friendly,true);
     button.disabled=false;
-    const friendly=e.code==="auth/unauthorized-domain"?"This website address is not authorized in Firebase Authentication.":e.code==="auth/operation-not-allowed"?"Google sign-in is not enabled in Firebase Authentication.":(e.message||e.code||"Please try again.");
-    message("Google sign-in could not start: "+friendly,true);
   }
 }
+
 async function signedIn(user) {
   currentUser=user;
   try {
@@ -117,22 +123,21 @@ if (configReady) {
   const app=initializeApp(firebaseConfig);
   auth=getAuth(app);
   setPersistence(auth,browserLocalPersistence)
-    .then(()=>getRedirectResult(auth))
-    .then(result=>{if(result?.user) message("Google sign-in complete. Loading your player profile...");})
-    .catch(e=>{
-      const friendly=e.code==="auth/unauthorized-domain"?"This website address is not authorized in Firebase Authentication.":e.code==="auth/account-exists-with-different-credential"?"This Google account is already linked using another sign-in method.":(e.message||e.code||"Please try Google sign-in again.");
-      message("Google sign-in could not finish: "+friendly,true);
-      $("googleLoginBtn").disabled=false;
-    })
-    .finally(()=>{
+    .then(()=>{
       onAuthStateChanged(auth,user=>{
-        if(user) signedIn(user);
-        else {
+        if(user) {
+          $("googleLoginBtn").disabled=true;
+          signedIn(user);
+        } else {
           currentUser=null;profile=null;isAdmin=false;pendingPage="login";
           $("adminScreen").classList.add("hidden");$("adminOpen").classList.add("hidden");
           $("signedInPanel").classList.add("hidden");refreshAuthPage();
           $("googleLoginBtn").disabled=false;
         }
       });
+    })
+    .catch(e=>{
+      message("Authentication setup failed: "+(e.message||e.code||"Please refresh and try again."),true);
+      $("googleLoginBtn").disabled=false;
     });
 } else message("Firebase web app settings are incomplete. Check firebase-config.js.",true);
