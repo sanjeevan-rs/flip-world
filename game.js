@@ -7,6 +7,7 @@ let completed=Number(localStorage.getItem('flipWorldCompleted')||0),unlocked=Mat
 let walletCoins=Number(localStorage.getItem('flipWorldCoins')||0),walletDiamonds=Number(localStorage.getItem('flipWorldDiamonds')||0);
 let claimedMilestones=JSON.parse(localStorage.getItem('flipWorldClaimedRewards')||'[]');
 let coinLedger=JSON.parse(localStorage.getItem('flipWorldCoinLedger')||'{}');
+let coinLayouts=JSON.parse(localStorage.getItem('flipWorldCoinLayouts')||'{}');
 const rankNames=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'];
 const rankOf=n=>Math.min(4,Math.floor((n-1)/24));
 const rankColor=['#d5a16d','#c6d0e5','#ffd36b','#a9d8ed','#b9a6ff'];
@@ -26,9 +27,18 @@ function makeLevel(n){
  const endX=platforms[platforms.length-1].x+gap+20;
  platforms.push({x:endX,y:baseY-30,w:190,h:22,world:2,moving:false});
  portal={x:endX+125,y:baseY-93};
- const coinPlatforms=[platforms[2],platforms[Math.min(4,platforms.length-2)],platforms[platforms.length-2]];
+ let layout=coinLayouts[String(n)];
+ if(!Array.isArray(layout)){
+  const silverCount=Math.floor(Math.random()*4),goldCount=Math.floor(Math.random()*3);
+  layout=Array.from({length:silverCount},()=> 'silver').concat(Array.from({length:goldCount},()=> 'gold'));
+  if(layout.length===0)layout=['silver'];
+  for(let i=layout.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[layout[i],layout[j]]=[layout[j],layout[i]];}
+  coinLayouts[String(n)]=layout;localStorage.setItem('flipWorldCoinLayouts',JSON.stringify(coinLayouts));
+ }
+ const coinPlatforms=Array.from({length:layout.length},(_,i)=>platforms[Math.min(platforms.length-2,1+Math.floor((i+1)*(platforms.length-3)/(layout.length+1)))]);
  const alreadyCollected=coinLedger[String(n)]||[];
- coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:alreadyCollected.includes(i),kind:(i+n)%2?'gold':'silver',world:p.world===2?i%2:p.world,index:i}));
+ coins=coinPlatforms.map((p,i)=>({x:p.x+p.w*.5,y:p.y-28,got:alreadyCollected.includes(i),kind:layout[i],world:p.world===2?i%2:p.world,index:i}));
+ $('coinCount').textContent=String(coins.filter(c=>c.got).length);$('coinTotal').textContent=String(coins.length);
  player={x:55,y:baseY-43,vx:0,vy:0,w:27,h:36,onGround:false,flipFlash:0};
  camera=0;world=0;won=false;
  $('coinCount').textContent=String(coins.filter(c=>c.got).length);$('levelNumber').textContent=String(n).padStart(2,'0');
@@ -53,7 +63,7 @@ function update(dt){
  const oldBottom=player.y+player.h;player.vy=Math.min(13,player.vy+GRAVITY*step);player.y+=player.vy*step;player.onGround=false;
  for(const p of platforms){if(!p.gone&&active(p)&&player.vy>=0&&oldBottom<=p.y+5&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
  if(player.y>H+90){makeLevel(level);return}
- for(const c of coins){if(!c.got&&c.world===world&&Math.hypot(player.x+player.w/2-c.x,player.y+player.h/2-c.y)<27){c.got=true;const list=coinLedger[String(level)]||[];if(!list.includes(c.index)){list.push(c.index);coinLedger[String(level)]=list;localStorage.setItem('flipWorldCoinLedger',JSON.stringify(coinLedger));walletCoins+=10;localStorage.setItem('flipWorldCoins',String(walletCoins));updateWallet();window.FlipCloud?.saveGame?.();}const got=coins.filter(x=>x.got).length;$('coinCount').textContent=got;if(soundOn)beep(780,.08)}}
+ for(const c of coins){if(!c.got&&c.world===world&&Math.hypot(player.x+player.w/2-c.x,player.y+player.h/2-c.y)<27){c.got=true;const list=coinLedger[String(level)]||[];if(!list.includes(c.index)){list.push(c.index);coinLedger[String(level)]=list;localStorage.setItem('flipWorldCoinLedger',JSON.stringify(coinLedger));walletCoins+=(c.kind==='silver'?5:10);localStorage.setItem('flipWorldCoins',String(walletCoins));updateWallet();window.FlipCloud?.saveGame?.();}const got=coins.filter(x=>x.got).length;$('coinCount').textContent=got;if(soundOn)beep(780,.08)}}
  const got=coins.every(c=>c.got);
  if(got&&Math.abs((player.x+player.w/2)-portal.x)<30&&Math.abs((player.y+player.h/2)-portal.y)<55){win()}
  camera=Math.max(0,Math.min(player.x-270,platforms[platforms.length-1].x+250-W));
@@ -127,10 +137,10 @@ document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click'
  const name=b.dataset.select,owned=ownedHeroes();
  if(!owned.includes(name)){
   let paid=false;
-  if(name==='Brave'&&walletCoins>=300){walletCoins-=300;paid=true;}
-  if(name==='Crono'&&walletCoins>=550){walletCoins-=550;paid=true;}
-  else if(name==='Crono'&&walletDiamonds>=25){walletDiamonds-=25;paid=true;}
-  if(!paid){messageCharacter(name==='Brave'?'You need 300 coins to unlock Brave.':'You need 550 coins or 25 diamonds to unlock Crono.');return;}
+  if(name==='Brave'&&walletCoins>=5){walletCoins-=5;paid=true;}
+  if(name==='Crono'&&walletCoins>=1200){walletCoins-=1200;paid=true;}
+  else if(name==='Crono'&&walletDiamonds>=50){walletDiamonds-=50;paid=true;}
+  if(!paid){messageCharacter(name==='Brave'?'You need 5 coins to unlock Brave.':'You need 1200 coins or 50 diamonds to unlock Crono.');return;}
   owned.push(name);localStorage.setItem('flipWorldOwnedCharacters',JSON.stringify(owned));
   localStorage.setItem('flipWorldCoins',String(walletCoins));localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));updateWallet();
  }
