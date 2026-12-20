@@ -22,7 +22,7 @@ function showSignedIn(data) {
   $("signedEmail").textContent=currentUser.email||"";
   $("userAvatar").textContent=(profile?.username||currentUser.displayName||"P").slice(0,1).toUpperCase();
   $("adminOpen").classList.toggle("hidden",!isAdmin);
-  $("adminScreen").classList.toggle("hidden",!isAdmin);
+  $("adminScreen").classList.add("hidden");
   window.dispatchEvent(new CustomEvent("flipworld:profile",{detail:{profile,isAdmin}}));
 }
 function askUsername() {
@@ -33,6 +33,9 @@ function askUsername() {
   $("userAvatar").textContent="P";
   $("adminOpen").classList.add("hidden");
   $("usernameModal").classList.remove("hidden");
+  $("usernameInput").value="";
+  $("usernameModalTitle").textContent="CHOOSE A USERNAME";
+  $("saveUsernameBtn").textContent="CONFIRM USERNAME";
   $("usernameInput").focus();
 }
 async function signIn() {
@@ -93,6 +96,7 @@ window.FlipCloud={
 };
 $("googleLoginBtn").addEventListener("click",signIn);
 $("saveUsernameBtn").addEventListener("click",submitUsername);
+$("editUsernameBtn").addEventListener("click",()=>{if(!currentUser||!profile?.username)return;$("usernameInput").value=profile.username;$("usernameModalTitle").textContent="CHANGE USERNAME";$("saveUsernameBtn").textContent="SAVE NEW USERNAME";$("usernameError").textContent="Your new username must be unique.";$("usernameModal").classList.remove("hidden");$("usernameInput").focus();$("usernameInput").select();});
 $("usernameInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitUsername();});
 $("signOutBtn").addEventListener("click",signOutPlayer);
 $("adminOpen").addEventListener("click",async()=>{if(!isAdmin){message("Admin access is restricted to the owner account.",true);return;}document.querySelectorAll(".front-screen").forEach(x=>x.classList.add("hidden"));$("adminScreen").classList.remove("hidden");$("adminMessage").textContent="Loading players...";try{const data=await api("adminPlayers");$("adminPlayersBody").innerHTML="";for(const p of data.players){const tr=document.createElement("tr");for(const v of [p.username,p.email,p.completedLevels,p.walletCoins,p.walletDiamonds]){const td=document.createElement("td");td.textContent=String(v);tr.appendChild(td);} $("adminPlayersBody").appendChild(tr);} $("adminMessage").textContent=data.players.length+" registered players.";}catch(e){$("adminMessage").textContent=e.message;}});
