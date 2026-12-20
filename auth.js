@@ -26,6 +26,12 @@ function showSignedIn(data) {
   window.dispatchEvent(new CustomEvent("flipworld:profile",{detail:{profile,isAdmin}}));
 }
 function askUsername() {
+  $("signedOutPanel").classList.add("hidden");
+  $("signedInPanel").classList.remove("hidden");
+  $("signedUsername").textContent="PLAYER";
+  $("signedEmail").textContent=currentUser?.email||"";
+  $("userAvatar").textContent="P";
+  $("adminOpen").classList.add("hidden");
   $("usernameModal").classList.remove("hidden");
   $("usernameInput").focus();
 }
@@ -55,8 +61,12 @@ async function signedIn(user) {
   try {
     const data=await api("claimSession");
     profile=data.profile;isAdmin=data.isAdmin;
-    if (!profile?.username) askUsername();
-    else { showSignedIn(data); message("Cloud save connected."); }
+    if (!profile?.username) {
+      askUsername();
+    } else {
+      showSignedIn(data);
+      message("Cloud save connected.");
+    }
     if (sessionTimer) clearInterval(sessionTimer);
     sessionTimer=setInterval(async()=>{
       if(!currentUser)return;
