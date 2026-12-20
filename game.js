@@ -107,14 +107,37 @@ window.addEventListener('resize',resize);
 
 let chosenLand='';
 let chosenStart=1;
-let chosenCharacter='Alwin';
+let chosenCharacter=localStorage.getItem('flipWorldEquippedCharacter')||'Alwin';
 const screens=['loginScreen','homeScreen','charactersScreen','adventureScreen','rewardsScreen'];
 function showFront(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(id==='rewardsScreen')renderRewards();}
 $('adventureOpen').addEventListener('click',()=>showFront('adventureScreen'));
-$('charactersOpen').addEventListener('click',()=>showFront('charactersScreen'));
+$('charactersOpen').addEventListener('click',()=>{refreshHeroes();showFront('charactersScreen');});
 $('rewardsOpen').addEventListener('click',()=>showFront('rewardsScreen'));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showFront(b.dataset.back)));
-document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{chosenCharacter=b.dataset.select;document.querySelectorAll('.hero-card').forEach(c=>c.classList.toggle('selected',c.dataset.character===chosenCharacter));document.querySelectorAll('[data-select]').forEach(x=>x.textContent=x.dataset.select===chosenCharacter?'SELECTED':'SELECT');}));
+function ownedHeroes(){try{return JSON.parse(localStorage.getItem('flipWorldOwnedCharacters')||'["Alwin"]')}catch{return ['Alwin']}}
+function refreshHeroes(){
+ const owned=ownedHeroes();
+ document.querySelectorAll('.hero-card').forEach(card=>{
+  const name=card.dataset.character,btn=card.querySelector('[data-select]'),isOwned=owned.includes(name);
+  card.classList.toggle('locked',!isOwned);card.classList.toggle('selected',name===chosenCharacter);
+  if(btn){btn.disabled=false;btn.textContent=isOwned?(name===chosenCharacter?'SELECTED':'SELECT'):name==='Brave'?'UNLOCK · 300 COINS':'UNLOCK · 550 COINS / 25 DIAMONDS';}
+ });
+}
+document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{
+ const name=b.dataset.select,owned=ownedHeroes();
+ if(!owned.includes(name)){
+  let paid=false;
+  if(name==='Brave'&&walletCoins>=300){walletCoins-=300;paid=true;}
+  if(name==='Crono'&&walletCoins>=550){walletCoins-=550;paid=true;}
+  else if(name==='Crono'&&walletDiamonds>=25){walletDiamonds-=25;paid=true;}
+  if(!paid){messageCharacter(name==='Brave'?'You need 300 coins to unlock Brave.':'You need 550 coins or 25 diamonds to unlock Crono.');return;}
+  owned.push(name);localStorage.setItem('flipWorldOwnedCharacters',JSON.stringify(owned));
+  localStorage.setItem('flipWorldCoins',String(walletCoins));localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));updateWallet();
+ }
+ chosenCharacter=name;localStorage.setItem('flipWorldEquippedCharacter',name);refreshHeroes();window.FlipCloud?.saveGame?.();
+}));
+function messageCharacter(text){const notice=$('claimNotice');if(notice){notice.textContent=text;showFront('charactersScreen');}else window.alert(text);}
+
 document.querySelectorAll('[data-land]').forEach(b=>b.addEventListener('click',()=>{chosenLand=b.dataset.land;chosenStart=Number(b.dataset.start||1);document.querySelectorAll('[data-land]').forEach(x=>x.classList.toggle('active',x===b));const landUnlocked=chosenStart===1||completed>=chosenStart-1; $('landChoice').textContent=landUnlocked?chosenLand+' selected. Levels '+String(chosenStart).padStart(2,'0')+'–'+String(chosenStart+39).padStart(2,'0')+'.':chosenLand+' is locked. Complete the previous land first.';$('enterGame').disabled=!landUnlocked;}));
 $('enterGame').addEventListener('click',()=>{if(!chosenLand)return;level=chosenStart;showFront('homeScreen');$('homeScreen').classList.add('hidden');showOverlay('FLIP WORLD','WELCOME TO '+chosenLand.toUpperCase(),'Selected hero: '+chosenCharacter+'. Collect all coins and reach the portal.','START GAME');});
 $('gameBackBtn').addEventListener('click',()=>{running=false;paused=false;won=false;keys={};touch={left:false,right:false};$('levelPicker').classList.add('hidden');$('overlay').classList.add('hidden');showFront('adventureScreen');});
@@ -140,7 +163,7 @@ async function playOpening(){
  if(window.FlipAuthUI?.refresh)window.FlipAuthUI.refresh();else showFront('loginScreen');
 }
 
-window.addEventListener('flipworld:profile',event=>{const p=event.detail?.profile;if(!p)return;completed=Math.max(completed,Number(p.completedLevels)||0);walletCoins=Math.max(walletCoins,Number(p.walletCoins)||0);walletDiamonds=Math.max(walletDiamonds,Number(p.walletDiamonds)||0);claimedMilestones=[...new Set([...claimedMilestones,...(Array.isArray(p.claimedMilestones)?p.claimedMilestones:[])])];localStorage.setItem('flipWorldCompleted',String(completed));localStorage.setItem('flipWorldCoins',String(walletCoins));localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));localStorage.setItem('flipWorldClaimedRewards',JSON.stringify(claimedMilestones));localStorage.setItem('flipWorldOwnedCharacters',JSON.stringify(p.ownedCharacters||['Alwin']));localStorage.setItem('flipWorldEquippedCharacter',p.equippedCharacter||'Alwin');unlocked=Math.max(1,Math.min(MAX,completed+1));$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';updateWallet();renderRewards();window.FlipCloud?.saveGame?.();});
+window.addEventListener('flipworld:profile',event=>{const p=event.detail?.profile;if(!p)return;completed=Math.max(completed,Number(p.completedLevels)||0);walletCoins=Math.max(walletCoins,Number(p.walletCoins)||0);walletDiamonds=Math.max(walletDiamonds,Number(p.walletDiamonds)||0);claimedMilestones=[...new Set([...claimedMilestones,...(Array.isArray(p.claimedMilestones)?p.claimedMilestones:[])])];localStorage.setItem('flipWorldCompleted',String(completed));localStorage.setItem('flipWorldCoins',String(walletCoins));localStorage.setItem('flipWorldDiamonds',String(walletDiamonds));localStorage.setItem('flipWorldClaimedRewards',JSON.stringify(claimedMilestones));localStorage.setItem('flipWorldOwnedCharacters',JSON.stringify(p.ownedCharacters||['Alwin']));localStorage.setItem('flipWorldEquippedCharacter',p.equippedCharacter||'Alwin');chosenCharacter=p.equippedCharacter||'Alwin';refreshHeroes();unlocked=Math.max(1,Math.min(MAX,completed+1));$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';updateWallet();renderRewards();window.FlipCloud?.saveGame?.();});
 makeLevel(1);resize();updateWallet();renderRewards();
 playOpening();$('progressFill').style.width=(completed/120*100)+'%';$('progressText').textContent=completed+' / 120';
 })();
