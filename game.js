@@ -130,7 +130,7 @@ function refreshHeroes(){
  document.querySelectorAll('.hero-card').forEach(card=>{
   const name=card.dataset.character,btn=card.querySelector('[data-select]'),isOwned=owned.includes(name);
   card.classList.toggle('locked',!isOwned);card.classList.toggle('selected',name===chosenCharacter);
-  if(btn){btn.disabled=false;btn.textContent=isOwned?(name===chosenCharacter?'SELECTED':'SELECT'):name==='Brave'?'UNLOCK · 300 COINS':'UNLOCK · 550 COINS / 25 DIAMONDS';}
+  if(btn){btn.disabled=false;btn.textContent=isOwned?(name===chosenCharacter?'SELECTED':'SELECT'):name==='Brave'?'UNLOCK · 5 COINS':'UNLOCK · 1200 COINS / 50 DIAMONDS';}
  });
 }
 document.querySelectorAll('[data-select]').forEach(b=>b.addEventListener('click',()=>{
