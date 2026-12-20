@@ -72,8 +72,9 @@ module.exports = async function handler(req, res) {
           const oldRef = db.collection("usernames").doc(playerSnap.data().username.toLowerCase());
           tx.delete(oldRef);
         }
-        tx.set(usernameRef, { uid, createdAt: a.firestore.FieldValue.serverTimestamp() });
-        tx.set(playerRef, { uid, email, username, completedLevels: 0, walletCoins: 0, walletDiamonds: 0, createdAt: a.firestore.FieldValue.serverTimestamp(), updatedAt: a.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        tx.set(usernameRef, { uid, createdAt: nameSnap.exists ? nameSnap.data().createdAt : a.firestore.FieldValue.serverTimestamp() });
+        const existing = playerSnap.exists ? playerSnap.data() : { completedLevels: 0, walletCoins: 0, walletDiamonds: 0, claimedMilestones: [], ownedCharacters: ["Alwin"], equippedCharacter: "Alwin", createdAt: a.firestore.FieldValue.serverTimestamp() };
+        tx.set(playerRef, { ...existing, uid, email, username, updatedAt: a.firestore.FieldValue.serverTimestamp() }, { merge: true });
       });
       const snap = await playerRef.get();
       return send(res, 200, { ok: true, profile: snap.data(), isAdmin: email === OWNER_EMAIL });
