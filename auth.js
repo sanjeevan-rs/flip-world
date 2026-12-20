@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -30,7 +30,9 @@ function showSignedIn(data) {
   pendingPage = "home";
   refreshAuthPage();
   $("signedInPanel").classList.remove("hidden");
-  $("signedUsername").textContent=profile?.username||currentUser.displayName||"PLAYER";
+  const displayName=profile?.username||currentUser.displayName||"PLAYER";
+  $("signedUsername").textContent=displayName;
+  $("homeGreeting").textContent="HELLO, "+displayName.toUpperCase();
   $("signedEmail").textContent=currentUser.email||"";
   $("userAvatar").textContent=(profile?.username||currentUser.displayName||"P").slice(0,1).toUpperCase();
   $("adminOpen").classList.toggle("hidden",!isAdmin);
@@ -42,6 +44,7 @@ function askUsername() {
   refreshAuthPage();
   $("signedInPanel").classList.add("hidden");
   $("signedUsername").textContent="PLAYER";
+  $("homeGreeting").textContent="HELLO, PLAYER";
   $("signedEmail").textContent=currentUser?.email||"";
   $("userAvatar").textContent="P";
   $("adminOpen").classList.add("hidden");
@@ -118,5 +121,7 @@ const adventureButton=$("adventureOpen");
 adventureButton.addEventListener("click",e=>{if(!currentUser||!profile?.username){e.stopImmediatePropagation();pendingPage="login";refreshAuthPage();message("Sign in with Google and create a username before playing.",true);}},true);
 if (configReady) {
   const app=initializeApp(firebaseConfig);auth=getAuth(app);
-  onAuthStateChanged(auth,user=>{if(user)signedIn(user);else{currentUser=null;profile=null;isAdmin=false;pendingPage="login";$("adminScreen").classList.add("hidden");$("adminOpen").classList.add("hidden");$("signedInPanel").classList.add("hidden");refreshAuthPage();}});
+  setPersistence(auth,browserLocalPersistence).then(()=>{
+    onAuthStateChanged(auth,user=>{if(user)signedIn(user);else{currentUser=null;profile=null;isAdmin=false;pendingPage="login";$("adminScreen").classList.add("hidden");$("adminOpen").classList.add("hidden");$("signedInPanel").classList.add("hidden");refreshAuthPage();}});
+  }).catch(e=>message("Could not remember this Google sign-in: "+e.message,true));
 } else message("Add your Firebase Web API key and App ID to firebase-config.js to activate Google sign-in.",true);
