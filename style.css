@@ -7,3 +7,22 @@
 @media(max-width:650px){.front-screen{padding:12px}.front-brand{padding:16px}.front-actions{flex-direction:column;align-items:center}.front-btn{width:min(100%,280px)}.hero-grid,.land-grid{grid-template-columns:1fr;gap:10px}.hero-card{display:grid;grid-template-columns:100px 1fr;grid-template-rows:auto auto auto;text-align:left;align-items:center;column-gap:12px;padding:10px}.hero-art{grid-row:1/4;transform:scale(.78);transform-origin:center}.hero-card h3{margin:0}.hero-card p{min-height:0;margin:5px 0}.hero-select{width:auto}.land-card{min-height:105px;flex-direction:row;justify-content:flex-start;padding:14px 22px}.land-card>span{font-size:30px}.land-card small{margin-left:auto}}
 
 .intro-screen{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center}.intro-screen.hidden{display:none}.royal-ss{width:min(42vw,220px);height:auto;filter:drop-shadow(0 0 16px #ffffff30)}.title-lockup{text-align:center;padding:25px}.title-lockup h1{font-size:clamp(44px,10vw,82px);letter-spacing:5px;margin:12px 0;color:#fff}.title-lockup h1 span{color:#ffd36b}.title-lockup .front-kicker,.title-lockup .front-tagline{color:#d3d9ec}.front-brand .front-actions{flex-direction:column;align-items:center}.front-brand .front-btn{width:min(100%,320px);min-height:54px}.front-brand h1{font-size:clamp(38px,8vw,65px)}
+
+/* FLIP WORLD refinement */
+.original-ss-logo{display:block;width:min(100vw,1100px);max-height:100vh;object-fit:contain}
+.wallet-strip{position:absolute;top:22px;right:24px;display:flex;gap:10px;z-index:2}
+.wallet-chip{display:flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #5b6689;border-radius:12px;background:#101a34eF;box-shadow:0 8px 26px #0004;font:12px 'DM Mono',monospace;color:#fff}
+.wallet-chip>span{font-size:19px}.wallet-chip b{font-size:15px;color:#ffdb8c}.wallet-chip small{font-size:9px;color:#aeb9d8;letter-spacing:1px}
+.diamond-chip b{color:#e5baff}.reward-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5f89;margin-left:8px;box-shadow:0 0 10px #ff5f89}
+.reward-dot.hidden{display:none}
+.reward-list{display:grid;gap:10px;margin:24px auto;max-width:620px}
+.reward-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #45557c;border-radius:12px;background:#111c38}
+.reward-row .reward-icon{font-size:25px}.reward-row .reward-info{flex:1;text-align:left}.reward-row .reward-info b{display:block;color:#fff;font-size:13px}.reward-row .reward-info small{color:#9fafd2;font:10px 'DM Mono',monospace}
+.reward-row button{border:1px solid #4d9ce8;border-radius:8px;background:linear-gradient(110deg,#2388e8,#3564db);color:white;font-weight:800;letter-spacing:1px;padding:10px 16px;cursor:pointer}
+.reward-row button:disabled{background:#25314e;border-color:#435273;color:#9ba9c8;cursor:default}
+.reward-empty{padding:24px;border:1px dashed #536184;border-radius:12px;color:#aeb9d8;text-align:center;font-size:13px}
+.hero-art:after{content:"";position:absolute;left:28px;top:142px;width:56px;height:10px;background:linear-gradient(90deg,#252b3d 0 42%,transparent 42% 58%,#252b3d 58%);border-radius:8px}
+.land-card.grass{background:linear-gradient(145deg,#1a493d,#172b3d 75%)}
+.land-card.mud{background:linear-gradient(145deg,#563c2c,#30283a 75%)}
+.land-card.tile{background:linear-gradient(145deg,#284d72,#1b2946 75%)}
+@media(max-width:650px){.wallet-strip{top:10px;right:10px;gap:5px}.wallet-chip{padding:7px 8px;gap:4px}.wallet-chip small{font-size:8px}.wallet-chip>span{font-size:15px}.wallet-chip b{font-size:12px}.front-brand{padding-top:75px}.original-ss-logo{width:100vw;max-height:100dvh;object-fit:contain}}
