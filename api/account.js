@@ -64,7 +64,7 @@ module.exports = async function handler(req, res) {
       await db.runTransaction(async tx => {
         const [nameSnap, playerSnap] = await Promise.all([tx.get(usernameRef), tx.get(playerRef)]);
         if (nameSnap.exists && nameSnap.data().uid !== uid) {
-          const e = new Error("USERNAME ALREADY TAKEN");
+          const e = new Error("USERNAME ALREADY EXISTS");
           e.status = 409;
           throw e;
         }
